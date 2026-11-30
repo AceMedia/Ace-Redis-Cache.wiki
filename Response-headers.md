@@ -30,7 +30,7 @@ The result from the page cache. It is sent on every front-end page request, and 
 | `excluded_path` | Basket, checkout and account pages, sitemaps when excluded, and any path the site excludes |
 | `method` | Not a `GET` request |
 | `crawler` | A search crawler on a route the site renders differently for crawlers |
-| `preview` | A preview or the Customizer |
+| `preview` | A preview, a Customizer changeset or an editor request with `?context=edit` |
 | `private_response` | The response is marked `private`, `no-store` or `no-cache` |
 | `donotcachepage` | Something defined `DONOTCACHEPAGE` for this page |
 | `warming` | The short pause after a post is saved |

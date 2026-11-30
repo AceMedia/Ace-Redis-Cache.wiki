@@ -102,6 +102,8 @@ Keys are deleted one per command, so this works on cluster-mode servers.
 - **Clear Redis Cache** in the admin toolbar.
 - `POST /wp-json/ace-redis-cache/v1/flush-cache` as an administrator.
 
+From 0.11.1, a site page flush removes the stored page timestamps along with the pages. The same cleanup runs when Redis comes back after an outage.
+
 Saving the settings also clears the cache, with one exception: a save that only changes block cache settings retires block entries and leaves pages alone.
 
 On a busy site, prefer a soft purge. A full clear means every next request is a full render.

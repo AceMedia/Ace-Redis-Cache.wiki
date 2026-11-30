@@ -17,6 +17,7 @@ wp plugin get ace-redis-cache --field=version
 
 | Version | Change | What to do |
 |---|---|---|
+| [0.11.1](https://github.com/AceMedia/Ace-Redis-Cache/releases/tag/v0.11.1) | The page cache bypasses previews, Customizer changesets and editor requests before WordPress loads. OPcache priming skips files PHP has already loaded or cached. A site page flush also clears its stored timestamps. The Caching tab adds optional browser resource hints and an Ace Image Enhancer panel. | If you keep drop-ins in version control, update `advanced-cache.php` from this release. |
 | [0.11.0](https://github.com/AceMedia/Ace-Redis-Cache/releases/tag/v0.11.0) | Redis Cluster support, optional scheduled page warming and a short-lived local tier for Redis. The settings screen has new sidebar actions. Single-server sites without Redis can select APCu. | Redis stays the default. If you keep drop-ins in version control, update both `advanced-cache.php` and `object-cache.php` from the release. Warming and the local tier are off by default. |
 | 0.10.8 | Redis Sentinel support: give the plugin your sentinels and the service name and it follows the primary through a failover | Nothing, unless you run Sentinel |
 | 0.10.7 | A code review release: the plugin passes the WordPress.org Plugin Check with no errors or warnings. Nothing about what is cached, or how, has changed. | Nothing, unless your code calls `wp_cache_get_runtime_stats()` or `wp_cache_reset_runtime_stats()`: they are now `aceredis_oc_get_runtime_stats()` and `aceredis_oc_reset_runtime_stats()`. |

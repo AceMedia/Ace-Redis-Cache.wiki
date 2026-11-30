@@ -56,7 +56,7 @@ X-AceRedisCache: BYPASS; reason=cookie
 | `excluded_path` | The path is excluded: a shop page, a sitemap, or one added by the `aceredis_cache_excluded_urls` filter |
 | `private_response` | Something sends a `Cache-Control` of `private`, `no-store` or `no-cache`. Find what sets it. |
 | `donotcachepage` | A plugin or theme defines `DONOTCACHEPAGE` for this page. That is a request not to cache it. |
-| `preview` | You are looking at a preview |
+| `preview` | You are viewing a preview, using the Customizer or requesting the editor version with `?context=edit` |
 | `warming` | A post was just saved. Try again in a moment. |
 | `redis_unavailable` | See [Cannot connect to Redis](#cannot-connect-to-redis) |
 | `outage_recovery` | Redis was down during an edit. Stored pages are being cleared once, then caching resumes. |

@@ -290,7 +290,7 @@ These run as WordPress starts its object cache. Add them from a must-use plugin.
 | Filter | Changes |
 |---|---|
 | `aceredis_admin_query_cache_enabled` | Whether the wp-admin query cache runs |
-| `aceredis_opcache_prime_files` | Files the OPcache helper primes |
+| `aceredis_opcache_prime_files` | Files to prime in OPcache. The helper skips files PHP already loaded or cached and resolves duplicate paths to the same file. The REST response lists the files compiled during that request. |
 
 ## HTML rewrites
 

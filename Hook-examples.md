@@ -588,3 +588,30 @@ function mysite_sidebar_fragment() {
 ### What to check
 
 Both functions exist only while the plugin's `object-cache.php` is the object cache, so keep the `function_exists()` checks. `wp aceredis dropin status object` confirms the drop-in is installed and current. Then set a value in one request and read it in another, for example `wp eval 'var_dump( wp_cache_get( "sidebar", "mysite_fragments" ) );'` after loading a page that calls the function: it should print the stored HTML, not `false`.
+
+## Warm popular public pages first
+
+If I already run Ace Popular Posts, I can use its existing ranking when ARC builds the warmer list. This example gives priority only to URLs already eligible for warming. The homepage keeps its first slot. Posts with no recorded views keep their normal place. The warmer keeps its normal batch size, load limit and missing-page check.
+
+```php
+add_filter( 'aceredis_warm_urls', static function ( $urls ) {
+    if ( ! function_exists( 'ace_get_popular_posts' ) || ! $urls ) {
+        return $urls;
+    }
+
+    $eligible = array_fill_keys( $urls, true );
+    $ranked   = array( reset( $urls ) );
+    foreach ( (array) ace_get_popular_posts( 20, 7 ) as $post ) {
+        if ( empty( $post->post_id ) || empty( $post->views ) ) {
+            continue;
+        }
+        $url = get_permalink( $post->post_id );
+        if ( $url && isset( $eligible[ $url ] ) ) {
+            $ranked[] = $url;
+        }
+    }
+    return array_values( array_unique( array_merge( $ranked, $urls ) ) );
+} );
+```
+
+ARC reads the ranked list during warming. The example adds no visitor identifiers, client-side requests or per-hit Redis writes. I compare the share of public requests that hit Redis and the number of background renders over similar traffic periods before deciding whether to keep the change.

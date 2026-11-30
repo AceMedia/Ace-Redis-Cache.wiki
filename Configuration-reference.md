@@ -119,6 +119,16 @@ Compression levels (`brotli_level_page` 9, `brotli_level_object` 5, `gzip_level_
 |---|---|---|---|
 | OPcache Helpers | off | `enable_opcache_helpers` | Drops changed files from OPcache after plugin, theme, core and translation updates, warms the active theme and plugins in the background, and shows an OPcache panel on the Diagnostics tab. Only code inside this site is touched. |
 
+### Image optimisation
+
+The **Caching** tab shows whether Ace Image Enhancer is active. When it is active, the settings link opens its Media screen, where you can choose the output format. Changing the output format or an existing image’s metadata gives this site a new page-cache revision. Visitors get fresh markup and older entries expire on their existing schedule.
+
+If the companion is installed but inactive, an administrator with the right permissions can activate it. If it is absent, the panel links to the product page and, for administrators who can upload plugins, the WordPress ZIP upload screen. You choose whether to install it.
+
+![Image optimisation when the companion is available to install](img/settings/settings-image-optimisation.png)
+
+![Image optimisation when the companion is active](img/settings/settings-image-optimisation-active.png)
+
 ### Edge and proxy caches
 
 For sites with a CDN or proxy in front. Everything here is off by default. See [Varnish and CDNs](Varnish-and-CDNs).
@@ -142,6 +152,14 @@ For sites with a CDN or proxy in front. Everything here is off by default. See [
 | Most pages in the list | 500 | `warm_max_urls` | 1 to 5000 |
 
 See [Purging and refresh](Purging-and-refresh#warming) for the order of the pages and the controls available from WP-CLI.
+
+### Browser resource hints
+
+These hints are off by default (`enable_resource_hints`). On WordPress 6.1 or later, ARC can preload one local WOFF2 file that matches the block theme’s declared body font. It leaves any existing font preload in place.
+
+Under **Preconnect to these HTTPS asset hosts**, enter the hostnames you want the browser to connect to early (`resource_hint_hosts`). ARC adds at most two preconnects per page. A host must also provide a script or stylesheet queued for that page.
+
+![Browser resource hints on the Caching tab](img/settings/settings-resource-hints.png)
 
 ## Exclusions
 

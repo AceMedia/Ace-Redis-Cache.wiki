@@ -26,7 +26,7 @@ Desktop and mobile visitors get separate copies, as do `http` and `https`.
 | Password-protected posts | Private |
 | Responses marked `private`, `no-store` or `no-cache` | The page said so |
 | Pages that define `DONOTCACHEPAGE` | The page said so. A copy stored earlier is dropped. |
-| Previews and the Customizer | They show unsaved changes |
+| Previews, Customizer changesets and editor requests with `?context=edit` | Edits need the current content. These requests bypass the cache before and after WordPress loads. |
 | WooCommerce basket, checkout and account pages, and anyone with a basket | See [WooCommerce](WooCommerce) |
 | Requests with `?aceredis_nocache=1` | Your own bypass switch |
 | Sitemaps, if **Exclude Sitemaps** is on | Your choice |
