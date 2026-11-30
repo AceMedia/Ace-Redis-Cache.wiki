@@ -59,7 +59,7 @@ No output means they match.
 
 ## After a plugin update
 
-The first time an administrator loads a wp-admin page after an update, the plugin replaces the drop-ins it owns with the new versions. Only files that already exist and already belong to it are replaced: an update never installs a drop-in you had turned off.
+On the first request after an update or a deploy, of any kind, the plugin replaces the drop-ins it owns with the new versions. Before 0.10.6 that waited for an administrator to load a wp-admin page. Only files that already exist and already belong to it are replaced: an update never installs a drop-in you had turned off.
 
 ## Deploys that rebuild wp-content
 

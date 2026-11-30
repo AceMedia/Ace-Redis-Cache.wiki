@@ -90,6 +90,38 @@ wp aceredis dropin remove advanced
 
 `install` and `remove` take `object`, `advanced` or `all`. Only the plugin's own drop-ins are managed: a drop-in that belongs to something else is never touched. This is the command to run after a deploy that rebuilds `wp-content`. See [Drop-ins](Drop-ins).
 
+## Varnish
+
+```bash
+wp aceredis varnish status
+```
+
+```bash
+wp aceredis varnish test
+```
+
+```bash
+wp aceredis varnish flush
+```
+
+`status` lists each Varnish server and its last purge result, `test` checks each one answers, and `flush` bans the whole site. All three take `--format=json`. See [Varnish and CDNs](Varnish-and-CDNs).
+
+## OPcache
+
+```bash
+wp aceredis opcache status
+```
+
+```bash
+wp aceredis opcache flush
+```
+
+```bash
+wp aceredis opcache warm --wait
+```
+
+PHP on the command line keeps its own OPcache, separate from the one your web server uses, so clearing it from a shell normally changes nothing on the site. These commands send a short-lived signed request to your own site, so the web server does the work on its own OPcache. Turn on **OPcache Helpers** in the settings first. Only code inside this site is ever invalidated.
+
 ## Settings
 
 ```bash

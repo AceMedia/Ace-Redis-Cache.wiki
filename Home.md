@@ -119,6 +119,7 @@ In production for four years, across client sites that handle hundreds of millio
 
 - **[WP-CLI](WP-CLI)**
 - **[Constants and filters](Constants-and-filters)**
+- **[Hook examples](Hook-examples)**: fifteen worked examples you can paste into a plugin
 - **[Response headers](Response-headers)**
 - **[Tested at scale](Tested-at-scale)**
 - **[Changelog](Changelog)**

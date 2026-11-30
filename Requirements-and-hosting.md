@@ -77,7 +77,7 @@ maxmemory-policy allkeys-lru
 
 ### On another server
 
-Enter its host and port. Keep it on a private network and set a password. Network latency is paid on every cache read, so keep it close to the web server.
+Enter its host and port. Keep it on a private network and set a password. If the server uses access control lists, enter the user name too. Network latency is paid on every cache read, so keep it close to the web server.
 
 ### A managed service
 
@@ -96,7 +96,7 @@ You are responsible for the service you choose: its cost, its terms and where it
 
 ### Sharing one Redis between sites
 
-Several sites can share a Redis. Give each its own database number so their keys and flushes never meet:
+Several sites can share a Redis. Give each its own database number, on the Connection tab and as a constant for the page cache drop-in, so their keys and flushes never meet:
 
 ```php
 define( 'ACEREDIS_DB', 3 );

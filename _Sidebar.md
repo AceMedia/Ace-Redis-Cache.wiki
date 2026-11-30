@@ -24,6 +24,7 @@
 
 - [WP-CLI](WP-CLI)
 - [Constants and filters](Constants-and-filters)
+- [Hook examples](Hook-examples)
 - [Response headers](Response-headers)
 - [Tested at scale](Tested-at-scale)
 - [Changelog](Changelog)

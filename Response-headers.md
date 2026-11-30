@@ -41,7 +41,7 @@ The result from the page cache. It is sent on every front-end page request, and 
 
 | Reason | Meaning |
 |---|---|
-| `first_view` | With the transient cache off, a page is stored on its second view |
+| `first_view` | The post was saved a moment ago, or the site has asked for pages to be stored on their second view (the `aceredis_enable_first_pass_skip` filter) |
 | `empty_main` | The main content did not render |
 | `empty_body` | The response had no body |
 | `is_404`, `status_not_200` | Not a successful page |
@@ -103,6 +103,15 @@ Sent to signed-in visitors on a `MISS` when the page was not stored, with the re
 ## X-Ace-Block-Cache
 
 One entry per cached block type on the page: `hit`, `miss`, `skip` or `live-<reason>`. Send the request header `X-Ace-Block-Cache-Debug: 1` to have the block names included. See [Block cache](Block-cache).
+
+## Edge cache headers
+
+Off by default. See [Varnish and CDNs](Varnish-and-CDNs#cache-tag-headers).
+
+| Header | Sent when | Value |
+|---|---|---|
+| `Cache-Tag`, `Surrogate-Key` | Cache tag headers is on | The tags for what is on the page, each starting with a short code for the site |
+| `CDN-Cache-Control` | CDN-Cache-Control header is on | The shared lifetime |
 
 ## Browser cache headers
 

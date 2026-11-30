@@ -74,7 +74,7 @@ The cache is flushed when you switch theme, save the Customizer, or update a plu
 
 ## Sharing a Redis
 
-Keys are prefixed with a short hash made from `WP_CACHE_KEY_SALT`, the database name and the table prefix, so several sites sharing one Redis database keep separate object caches. On multisite each site's keys also carry its blog id, with global groups shared across the network.
+Keys are prefixed with a short hash made from `WP_CACHE_KEY_SALT`, the database name and the table prefix, so several sites sharing one Redis database keep separate object caches. You can set a prefix of your own on the Connection tab or with `ACEREDIS_PREFIX`. On multisite each site's keys also carry its blog id, with global groups shared across the network.
 
 ## When Redis is unavailable
 

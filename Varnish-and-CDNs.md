@@ -15,20 +15,36 @@ Every page cache purge is mirrored to Varnish as a ban for the same pages:
 | Soft purge | The whole host is banned |
 | A background refresh stores a new copy of a page | That page is banned, so visitors get the new copy at once |
 
-### Detection
+### Settings
 
-Varnish is looked for on `127.0.0.1:6081`, at most once every ten minutes. A site with no Varnish there is unaffected.
+On the **Caching** tab, under **Edge and Proxy Caches**:
+
+| Setting | Meaning |
+|---|---|
+| Mode | Automatic (the default), on or off |
+| Servers | Up to ten `host:port` addresses. The default is `127.0.0.1:6081`. |
+| Test | Checks each server answers |
+| Flush | Bans the whole site in Varnish |
+| Last purge | The result of the most recent purge sent to each server |
+
+In automatic mode the plugin looks for Varnish on `127.0.0.1:6081`, at most once every ten minutes, and does nothing if it is not there.
+
+The same from the command line: `wp aceredis varnish status`, `test` and `flush`.
+
+Constants in `wp-config.php` win over the settings:
 
 ```php
-define( 'ACEREDIS_VARNISH', true );              // or false, or 'auto' (the default)
+define( 'ACEREDIS_VARNISH', true );              // or false, or 'auto'
 define( 'ACEREDIS_VARNISH_HOST', '10.0.0.5:6081' );
 ```
 
-Filters: `aceredis_varnish_enabled`, `aceredis_varnish_hosts` (for more than one Varnish) and `aceredis_varnish_ban_on_refresh`. To ban the whole site from your own code:
+Filters: `aceredis_varnish_enabled`, `aceredis_varnish_hosts` and `aceredis_varnish_ban_on_refresh`. To ban the whole site from your own code:
 
 ```php
 do_action( 'aceredis_cache_varnish_ban_site' );
 ```
+
+The plugin never changes server configuration. Your Varnish must be set up to accept `PURGE` from the web server, as below.
 
 ### What your VCL needs
 
@@ -75,9 +91,61 @@ Varnish stores the response headers along with the page. An `X-AceRedisCache: MI
 
 ## CDNs
 
-The plugin does not talk to any CDN. What it gives you is the hooks to do so, and behaviour that suits being behind one.
+Two layers work when they agree on what has changed. The plugin gives a CDN three things: headers it can cache by, tags it can be purged by, and a hook that fires when something changes. For Cloudflare it can also do the purging itself.
 
-### Purging the CDN when a page changes
+Everything in this section is off by default, and none of it contacts an outside service unless you switch on the Cloudflare integration.
+
+### Cache tag headers
+
+Turn on **Cache tag headers** and every cached page is sent with `Cache-Tag` and `Surrogate-Key` headers naming what is on it.
+
+| Page | Tags |
+|---|---|
+| A single post or page | `post-<id>`, `type-<type>`, `author-<id>`, `term-<id>` for each term |
+| A listing | `archive-<type>`, `archive-term-<id>`, `archive-author-<id>`, `home`, `feed` or `search` as fits, plus `post-<id>` for each post shown |
+| Every page | One tag for the whole site |
+
+Every tag starts with a short code for the site, so two sites behind one edge cache never share a tag.
+
+When a post changes, the plugin fires an action with the tags for that post and the listings that may show it. Purge exactly those:
+
+```php
+add_action( 'aceredis_cache_tags_invalidated', function ( $tags, $post_id ) {
+	my_cdn_purge_tags( $tags );
+}, 10, 2 );
+```
+
+### CDN-Cache-Control
+
+A separate switch sends `CDN-Cache-Control` with the shared lifetime, for edges that read that header in preference to `Cache-Control`.
+
+### Cloudflare
+
+Optional, and off by default. In the **Cloudflare** section of the Caching tab, switch the integration on and enter:
+
+- your **zone ID**;
+- an **API token** with the Cache Purge permission for that zone. Add Zone Read if you want the Test button to confirm the zone.
+
+From then on, whenever the plugin invalidates pages it asks Cloudflare to purge the same URLs, or the same cache tags when cache tag headers are on. The requests are sent from your server after the page has been delivered, so no visitor waits on them.
+
+A full clear purges what Cloudflare holds for your host name. It never purges the whole zone, because a zone can hold other sites. To allow that:
+
+```php
+add_filter( 'aceredis_cloudflare_allow_purge_everything', '__return_true' );
+```
+
+To keep the token out of the database, define it in `wp-config.php`:
+
+```php
+define( 'ACEREDIS_CLOUDFLARE_ZONE', 'your-zone-id' );
+define( 'ACEREDIS_CLOUDFLARE_TOKEN', 'your-api-token' );
+```
+
+What is sent to Cloudflare: your zone ID, your token, and either the URLs or tags that were invalidated or, on a full clear, your host name. No visitor data, cookies or page content. Nothing is sent while the integration is off.
+
+### Any other CDN
+
+Use the cache tags above, or purge by path:
 
 ```php
 add_action( 'aceredis_paths_invalidated', function ( $paths ) {
@@ -90,7 +158,7 @@ add_action( 'aceredis_page_epoch_bumped', 'my_cdn_purge_everything' );
 
 ### Letting the CDN cache pages
 
-Turn on **Browser Cache Headers** and hits are sent with `Cache-Control: public` with a `max-age` and an `s-maxage`. Only do this if you purge the CDN as above, or you are happy for the edge to serve a page until its lifetime ends.
+Turn on **Browser Cache Headers** and hits are sent with `Cache-Control: public` with a `max-age` and an `s-maxage`. Only do this if the CDN is purged when pages change, or you are happy for the edge to serve a page until its lifetime ends.
 
 ### Things that go wrong behind a CDN
 

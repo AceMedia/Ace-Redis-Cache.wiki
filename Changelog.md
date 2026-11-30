@@ -17,6 +17,8 @@ wp plugin get ace-redis-cache --field=version
 
 | Version | Change | What to do |
 |---|---|---|
+| 0.10.7 | A code review release: the plugin passes the WordPress.org Plugin Check with no errors or warnings. Nothing about what is cached, or how, has changed. | Nothing, unless your code calls `wp_cache_get_runtime_stats()` or `wp_cache_reset_runtime_stats()`: they are now `aceredis_oc_get_runtime_stats()` and `aceredis_oc_reset_runtime_stats()`. |
+| 0.10.6 | A page is stored on its first view, so the second view is a hit. New connection settings (username, socket, database, key prefix), Redis Health and OPcache panels, Varnish settings, optional cache tag headers and an optional Cloudflare integration. The plugin refreshes its own drop-ins on the first request after an update. | Nothing required. If you relied on pages being stored on their second view, return true from `aceredis_enable_first_pass_skip`. |
 | 0.10.5 | New WP-CLI commands (`status`, `flush`, `purge`, `warm`, `dropin`, `enable`, `disable`, `settings`), settings export and import, Site Health tests, and functions for keeping your own object cache groups in Redis | Nothing. All additions. |
 | 0.10.4 | The cache can only be switched on once Redis answers. `X-AceRedisCache` now ends with a reason when a page was not cached, in the form `BYPASS; reason=...`. Deactivating removes the plugin's drop-ins. Hits answer conditional requests with `304`. New `ACEREDIS_DISABLED` off switch. | If a script or monitor reads the old values such as `BYPASS private`, update it to the new form |
 | 0.10.3 | No fatal error on servers without the PHP Redis extension. With it missing, every request is served uncached. | Update if you are on anything earlier |
@@ -29,7 +31,7 @@ wp plugin get ace-redis-cache --field=version
 
 ## After any update
 
-1. Load a wp-admin page as an administrator, so the plugin refreshes its drop-ins. If your deploy copies them, copy the new ones.
+1. The plugin refreshes its own drop-ins on the first request after the update. Check with `wp aceredis dropin status`.
 2. Request a page twice signed out and confirm it still reaches `HIT`.
 
 ## Following development

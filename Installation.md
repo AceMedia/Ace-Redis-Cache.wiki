@@ -47,6 +47,10 @@ On the **Connection** tab:
 | Redis Port | `6379` unless your server says otherwise. |
 | Password | The AUTH password, or empty. |
 | TLS Encryption | Tick it for a server that requires TLS, which most managed services do. |
+| Username | Only if your Redis uses access control lists and has given you a user name |
+| Unix socket path | If Redis listens on a socket, its path. Used in place of the host and port. |
+| Database number | `0` unless several sites share the server |
+| Key prefix | Optional. Keeps the object caches of two installs on one Redis database apart. |
 
 Save, then open the **Diagnostics** tab and run the connection test. Fix the connection before going further: every other step depends on it.
 
@@ -86,7 +90,7 @@ define( 'ACEREDIS_EARLY_SERVE', true );
 
 Until you do, the drop-in only reports what it would have done, in the `X-Ace-Early` response header ending `; dark-launch`. That lets you confirm it finds your pages before you rely on it. See [Page cache](Page-cache#early-serve).
 
-If the site does not use Redis database 0, or the drop-ins should use an address other than `127.0.0.1:6379`, set the connection constants too:
+The page cache drop-in runs before WordPress and cannot read the settings. If Redis is anywhere other than `127.0.0.1:6379` database 0, it needs the same details as constants. The settings screen and Site Health print the exact lines for your settings, ready to copy:
 
 ```php
 define( 'ACEREDIS_HOST', 'redis.internal' );
@@ -102,9 +106,7 @@ Signed out, request the same page twice:
 curl -sI https://example.com/ | grep -i x-ace
 ```
 
-The first response says `X-AceRedisCache: MISS`. A later one says `HIT`, or `HIT (advcache)` when early serve is on.
-
-With Transient Cache off, the very first view of a path is rendered but not stored (`MISS; reason=first_view`), so the `HIT` arrives on the third request, not the second. That is deliberate: the second render is the one kept.
+The first response says `X-AceRedisCache: MISS`. The second says `HIT`, or `HIT (advcache)` when early serve is on. A page is stored the first time it is viewed.
 
 Whenever a page is not served from the cache, the header says why. See [Response headers](Response-headers#x-acerediscache).
 
@@ -132,7 +134,7 @@ Do the same after every plugin update, so the drop-ins never fall behind the plu
 
 ## Updating
 
-Update the plugin as usual. The next time an administrator loads a wp-admin page, the plugin replaces its own drop-ins with the new versions. Cached pages and objects already in Redis are kept unless the release notes say a key format changed.
+Update the plugin as usual. On the first request after the update, of any kind, the plugin replaces its own drop-ins with the new versions. Cached pages and objects already in Redis are kept unless the release notes say a key format changed.
 
 ## Removing it
 

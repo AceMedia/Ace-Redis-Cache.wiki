@@ -142,7 +142,27 @@ Yes. Network activate it for one set of settings across the network. See [Multis
 
 ### Does it work behind Varnish or a CDN?
 
-Yes. Purges are mirrored to Varnish for you, and there are hooks for telling a CDN. See [Varnish and CDNs](Varnish-and-CDNs).
+Yes. Purges are mirrored to Varnish for you, with settings for the servers, a test and a flush. For a CDN there are cache tag headers and hooks. See [Varnish and CDNs](Varnish-and-CDNs).
+
+### Does the plugin clear Cloudflare's cache?
+
+Only if you ask it to. Switch the Cloudflare integration on and give it your zone ID and an API token, and the pages the plugin invalidates are purged at Cloudflare too. A full clear purges your host name only, never the whole zone. Nothing is sent to Cloudflare while it is off.
+
+### Can I purge my CDN or proxy by tag?
+
+Yes. Turn on Cache tag headers and every cached page carries `Cache-Tag` and `Surrogate-Key` headers. When a post changes, the `aceredis_cache_tags_invalidated` action hands you the tags to purge.
+
+### My Redis needs a username, a socket or a different database. How do I set that?
+
+On the Connection tab. The plugin tests the connection on save and says which part failed if it cannot connect. If you use the page cache, add the matching constants to `wp-config.php` too: the settings screen lists the exact lines.
+
+### Why does clearing OPcache from the command line not change my site?
+
+PHP on the command line has its own OPcache. `wp aceredis opcache flush` and `warm` send a signed request to your own site so the web server does the work. Turn on OPcache Helpers first.
+
+### Can AI agents manage the cache?
+
+On WordPress 6.9 and later the plugin registers four abilities: status, flush, purge and refresh. They are not offered to AI agents unless you add a filter to allow it, and each request must still come from a user who may manage the cache. See [Configuration reference](Configuration-reference#abilities).
 
 ## For developers
 
@@ -154,7 +174,7 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 }
 ```
 
-Use a refresh when you know which pages changed. Use `aceredis_soft_purge_page_cache()` when the whole site did. See [Purging and refresh](Purging-and-refresh).
+Use a refresh when you know which pages changed. Use `aceredis_soft_purge_page_cache()` when the whole site did. See [Purging and refresh](Purging-and-refresh), and the worked [Hook examples](Hook-examples).
 
 ### How do I stop one page being cached?
 

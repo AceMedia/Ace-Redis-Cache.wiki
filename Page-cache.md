@@ -42,7 +42,7 @@ X-AceRedisCache: MISS; reason=empty_main
 
 | Reason | Meaning |
 |---|---|
-| `first_view` | With the transient cache off, the first view of a path is not stored. The second is. |
+| `first_view` | The post was saved a moment ago, or the site has asked for pages to be stored on their second view with the `aceredis_enable_first_pass_skip` filter |
 | `protected_post` | The post needs a password or is not published |
 | `empty_body` | Nothing was rendered |
 | `is_404`, `status_not_200` | Not a successful page |
@@ -118,6 +118,8 @@ The drop-in stands aside, and lets WordPress handle the request, for anything th
 ## Live blocks
 
 Some blocks must not be frozen into a cached page: a live score, a countdown, a personal greeting. List them under **Exclusions > Block Exclusions** and tick **Treat excluded blocks as dynamic**. Patterns take wildcards, for example `my-plugin/live-*`.
+
+A block can also be kept live from code alone, with the `aceredis_dynamic_block_patterns` filter.
 
 Those blocks are cut out of the stored page and a placeholder left in their place. On each hit the rest of the page comes from the cache and only those blocks are rendered.
 

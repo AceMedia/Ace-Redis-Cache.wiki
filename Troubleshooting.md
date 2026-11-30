@@ -50,7 +50,7 @@ X-AceRedisCache: BYPASS; reason=cookie
 
 | Reason | What to do |
 |---|---|
-| `first_view` | Nothing. With Transient Cache off, a page is stored on its second view, so the third request is the first `HIT`. |
+| `first_view` | Nothing. The post was saved a moment ago, so ask again. Before 0.10.6, with Transient Cache off, a page was stored on its second view and the third request was the first `HIT`. |
 | `logged_in`, `cookie` | You are not testing as a guest. Clear cookies or use `curl`. |
 | `query_string` | Remove the query string, or `?aceredis_nocache=1` |
 | `excluded_path` | The path is excluded: a shop page, a sitemap, or one added by the `aceredis_cache_excluded_urls` filter |

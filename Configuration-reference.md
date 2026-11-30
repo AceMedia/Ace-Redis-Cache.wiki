@@ -15,10 +15,14 @@ Settings are stored in one option, `aceredis_cache_settings`: a site option when
 | Redis Port | `6379` | `port` | |
 | Password | empty | `password` | The AUTH password |
 | TLS Encryption | off | `enable_tls` | For servers that require TLS in transit |
+| Username | empty | | For a Redis that uses access control lists |
+| Unix socket path | empty | | Connect by socket in place of host and port |
+| Database number | 0 | | Which Redis database this site uses |
+| Key prefix | empty | | Keeps the object caches of two installs on one database apart |
 
-Saving with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If the test fails, the previous settings stay and the message says what failed.
+Saving with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If the test fails, the previous settings stay and the message says which part failed: the socket, the sign in or the database.
 
-The Redis database number is set with the `ACEREDIS_DB` constant, so that the drop-ins and the plugin always agree. See [Constants and filters](Constants-and-filters).
+The page cache drop-in runs before WordPress and cannot read these settings. When your connection is anything other than `127.0.0.1:6379` database 0, the settings screen and Site Health print the `wp-config.php` lines it needs. A constant always wins over the matching setting. See [Constants and filters](Constants-and-filters).
 
 ## Caching
 
@@ -105,7 +109,19 @@ Compression levels (`brotli_level_page` 9, `brotli_level_object` 5, `gzip_level_
 
 | Setting | Default | Key | Notes |
 |---|---|---|---|
-| OPcache Helpers | off | `enable_opcache_helpers` | Refreshes this site's own PHP files in OPcache after a deploy or settings change. Shared code is left alone. |
+| OPcache Helpers | off | `enable_opcache_helpers` | Drops changed files from OPcache after plugin, theme, core and translation updates, warms the active theme and plugins in the background, and shows an OPcache panel on the Diagnostics tab. Only code inside this site is touched. |
+
+### Edge and proxy caches
+
+For sites with a CDN or proxy in front. Everything here is off by default. See [Varnish and CDNs](Varnish-and-CDNs).
+
+| Setting | Default | Notes |
+|---|---|---|
+| CDN-Cache-Control header | off | Sends `CDN-Cache-Control` with the shared lifetime, for edges that read it |
+| Cache tag headers | off | Sends `Cache-Tag` and `Surrogate-Key` on every cached page, so an edge can be purged by tag |
+| Varnish mode | automatic | On, off or automatic. Key `varnish_mode`. |
+| Varnish servers | `127.0.0.1:6081` | Up to ten addresses. Key `varnish_servers`. Each has a Test, a Flush and its last purge result. |
+| Cloudflare | off | Purges Cloudflare when the plugin invalidates pages. Needs your zone ID and an API token. Keys `cloudflare_enabled`, `cloudflare_zone_id`, `cloudflare_api_token`. |
 
 ## Exclusions
 
@@ -156,6 +172,8 @@ Nothing to set here. The tab has:
 - **Connection Test**: connects, writes a value and reads it back.
 - **System Diagnostics**: PHP, the Redis extension, the server's version and memory, the state of each drop-in and of `WP_CACHE`, and suggestions.
 - **Performance Metrics**: hit and miss counts and key counts.
+- **Redis Health**: how often Redis finds what it is asked for, memory used against the server's limit, evicted keys, the eviction policy, and this site's cached page count. It warns when the policy would refuse writes once memory is full or throw keys away at random, and when memory is nearly full. Where a managed service does not allow the `INFO` or `CONFIG` commands, the panel says those figures are not available and caching carries on.
+- **OPcache**: with OPcache Helpers on, whether OPcache is full and which `php.ini` setting to raise.
 - **Export settings** and **Import settings**: see below.
 
 ## Copying settings to another site
@@ -178,6 +196,18 @@ The plugin reports to **Tools > Site Health**.
 | Missed cache invalidations | Whether an invalidation is still waiting for Redis after an outage |
 
 The **Info** tab has an Ace Redis Cache section listing the settings, without the password. It is the easiest thing to copy into a bug report.
+
+## Abilities
+
+On WordPress 6.9 and later the plugin registers four abilities: check the cache status, flush the cache, purge pages and refresh pages in place. Only users who can manage the plugin's settings can run them, and the status report never includes the Redis host and port.
+
+They are not offered to AI agents unless you turn that on:
+
+```php
+add_filter( 'aceredis_abilities_expose_to_agents', '__return_true' );
+```
+
+Even then, each request must come from a user with permission to manage the cache.
 
 ## Cache actions
 

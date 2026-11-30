@@ -4,6 +4,8 @@ Constants go in `wp-config.php`, above the line that says to stop editing. Filte
 
 Every name uses the single `aceredis` prefix: `ACEREDIS_*` constants, `aceredis_*` hooks and functions.
 
+For worked examples of the hooks, see [Hook examples](Hook-examples).
+
 ## Constants
 
 ### The off switch
@@ -19,6 +21,8 @@ Every name uses the single `aceredis` prefix: `ACEREDIS_*` constants, `aceredis_
 | `ACEREDIS_HOST` | `127.0.0.1` | Redis host for the drop-ins |
 | `ACEREDIS_PORT` | `6379` | Redis port |
 | `ACEREDIS_PASSWORD` | none | AUTH password |
+| `ACEREDIS_USERNAME` | none | User name, for a Redis that uses access control lists |
+| `ACEREDIS_PREFIX` | none | Object cache key prefix, to keep two installs on one database apart |
 | `ACEREDIS_SOCKET` | `/var/run/redis/redis.sock` | Unix socket. Tried first when PHP can read it. |
 | `ACEREDIS_DB` | `0` | Redis database number, used by the plugin and both drop-ins |
 | `ACEREDIS_USE_TLS` | off | Object cache connects over TLS when it cannot read the saved settings |
@@ -29,7 +33,7 @@ Every name uses the single `aceredis` prefix: `ACEREDIS_*` constants, `aceredis_
 | `ACEREDIS_MAX_RETRIES` | `2` | Attempts per operation inside the plugin |
 | `ACEREDIS_SKIP_CONNECTION_TEST` | off | `true` lets settings be saved with the cache on without testing the connection first. For hosts where wp-admin cannot reach Redis but the front end can. |
 
-The object cache drop-in reads the plugin's saved host, port, password and TLS setting from the database when it can, and these constants when it cannot. The page cache drop-in only ever reads constants. `WP_REDIS_HOST`, `WP_REDIS_PORT` and `WP_REDIS_PASSWORD` are honoured as fallbacks for the first three.
+A constant always wins over the matching setting. The page cache drop-in only ever reads constants, so when your connection is not the default the settings screen and Site Health print the lines it needs. `WP_REDIS_HOST`, `WP_REDIS_PORT` and `WP_REDIS_PASSWORD` are honoured as fallbacks for the first three.
 
 ### Page cache on a different Redis
 
@@ -38,6 +42,7 @@ The object cache drop-in reads the plugin's saved host, port, password and TLS s
 | `ACEREDIS_PAGE_HOST` | Host for the page cache drop-in only. `'tls://host'` for TLS. |
 | `ACEREDIS_PAGE_PORT` | Its port |
 | `ACEREDIS_PAGE_PASSWORD` | Its password |
+| `ACEREDIS_PAGE_USERNAME` | Its user name |
 | `ACEREDIS_PAGE_DB` | Its database number |
 
 Use these when pages are stored somewhere other than the object cache, for example pages on a managed service and objects on a local socket. The object cache does not move.
@@ -58,12 +63,20 @@ Use these when pages are stored somewhere other than the object cache, for examp
 | `ACEREDIS_BLOCK_CACHE` | unset | `true` or `false` overrides the block cache setting |
 | `DONOTCACHEPAGE` | unset | The usual WordPress signal. A page that defines it is neither served from cache nor stored. |
 
-### Varnish
+### Varnish and Cloudflare
 
 | Constant | Default | What it does |
 |---|---|---|
-| `ACEREDIS_VARNISH` | `'auto'` | `true`, `false` or `'auto'` |
-| `ACEREDIS_VARNISH_HOST` | `127.0.0.1:6081` | `'host:port'` |
+| `ACEREDIS_VARNISH` | setting | `true`, `false` or `'auto'`. Wins over the setting. |
+| `ACEREDIS_VARNISH_HOST` | setting | `'host:port'`. Wins over the setting. |
+| `ACEREDIS_CLOUDFLARE_ZONE` | setting | Your Cloudflare zone ID |
+| `ACEREDIS_CLOUDFLARE_TOKEN` | setting | Your Cloudflare API token, kept out of the database |
+
+### Diagnostics
+
+| Constant | Default | What it does |
+|---|---|---|
+| `ACEREDIS_HEALTH_COUNT` | on | `false` stops the page cache drop-in counting hits for the Redis Health panel |
 
 ### Object cache
 
@@ -116,6 +129,7 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 | Action | Fired when |
 |---|---|
 | `aceredis_paths_invalidated` | Specific paths were purged. Receives the paths. |
+| `aceredis_cache_tags_invalidated` | A post changed. Receives the cache tags for that post and the listings that may show it, and the post ID. |
 | `aceredis_cache_cleared` | The cache was cleared |
 | `aceredis_page_epoch_bumped` | A soft purge marked every page stale |
 | `aceredis_post_transients_flushed` | A post's transients were flushed |
@@ -135,6 +149,7 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 | `aceredis_main_content_marker` | a class name | Class that marks the main content element |
 | `aceredis_crawler_bypass` | none | `['agents' => regex, 'paths' => [...]]`: crawlers served live on those paths |
 | `aceredis_early_bypass_paths` | shop paths | Paths the drop-in always sends to WordPress |
+| `aceredis_enable_first_pass_skip` | `false` | Return true to store a page on its second view, as versions before 0.10.6 did when the transient cache was off |
 | `aceredis_cache_page_cache_key_parts` | computed | The parts of a page key. Receives the parts and the request URI, scheme, device and host. |
 | `aceredis_expose_bypass_reason` | `true` | Return false to leave the reason out of the `X-AceRedisCache` header |
 | `aceredis_conditional_requests` | `true` | Return false to stop hits answering conditional requests with `304` |
@@ -154,7 +169,7 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 
 | Filter | Changes |
 |---|---|
-| `aceredis_dynamic_block_patterns` | Block name patterns treated as live |
+| `aceredis_dynamic_block_patterns` | Block name patterns treated as live. From 0.10.6 it runs even when the Block Exclusions setting is empty, so a block can be kept live from code alone. |
 | `aceredis_dynamic_placeholder_limit` | Most live blocks handled per page |
 | `aceredis_enable_partial_dynamic` | Whether live blocks are on |
 
@@ -231,6 +246,24 @@ These run as WordPress starts its object cache. Add them from a must-use plugin.
 | `aceredis_varnish_enabled` | On or off |
 | `aceredis_varnish_hosts` | The Varnish servers to tell |
 | `aceredis_varnish_ban_on_refresh` | Whether a background refresh bans its page |
+
+### Edge caches
+
+| Filter | Changes |
+|---|---|
+| `aceredis_cache_tags` | The cache tags sent for a page |
+| `aceredis_cache_tag_prefix` | The short per-site code every tag starts with |
+| `aceredis_cache_tag_headers` | Which headers carry the tags |
+| `aceredis_cache_tag_max_length` | The longest tag header sent |
+| `aceredis_cloudflare_allow_purge_everything` | Return true to let a full clear purge the whole Cloudflare zone. Off, because a zone can hold other sites. |
+| `aceredis_cloudflare_purge_by_tag` | Whether Cloudflare is purged by tag when cache tag headers are on |
+| `aceredis_cloudflare_hosts` | The host names purged at Cloudflare |
+
+### Abilities
+
+| Filter | Changes |
+|---|---|
+| `aceredis_abilities_expose_to_agents` | Return true to offer the plugin's abilities to AI agents |
 
 ### Compression
 
