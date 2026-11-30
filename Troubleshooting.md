@@ -127,6 +127,8 @@ redis-cli -h 127.0.0.1 -p 6379 ping
 
 **TLS.** A server that requires TLS refuses plain connections, often by hanging. Tick **TLS Encryption**. For the page cache drop-in, use `tls://` in `ACEREDIS_PAGE_HOST`.
 
+**Sentinel.** If the save fails because none of the sentinels named a primary for the service, check the service name matches the one the sentinels use, and that the web server can reach at least one sentinel on its port (26379 by default).
+
 **Sockets.** If Redis only listens on a Unix socket, PHP's user must be able to read it. Set `ACEREDIS_SOCKET` to its path.
 
 ---

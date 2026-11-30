@@ -18,6 +18,8 @@ wp aceredis status
 
 Says whether the cache is on, whether Redis answers, and the state of each drop-in. Add `--format=json` for scripts.
 
+With Sentinel in use it adds a Sentinel row: the service, the current primary and when that last changed. The JSON gains a `sentinel` object with `service`, `sentinels`, `primary`, `previous` and `since`.
+
 It exits with an error when the cache is on but Redis is not answering, so it works as a health check in a deploy or a monitor:
 
 ```bash

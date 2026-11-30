@@ -16,7 +16,15 @@ Yes.
 
 ### Does it work on managed services?
 
-Yes, including Amazon ElastiCache, with TLS, and on cluster-mode and serverless endpoints.
+Yes, including Amazon ElastiCache, with TLS, and on managed cluster-mode and serverless endpoints.
+
+### Does it work with Redis Sentinel?
+
+Yes, from 0.10.8. Enter your sentinels and the service name on the Connection tab. The plugin asks them for the current primary each time it connects, so after a failover the next request finds the new one. See [Requirements and hosting](Requirements-and-hosting#redis-sentinel).
+
+### Does it work with Redis Cluster?
+
+With managed services that present a cluster behind one address, yes. A self-managed cluster, where the client must follow redirects between nodes, is not supported yet.
 
 ### Does it cost anything?
 

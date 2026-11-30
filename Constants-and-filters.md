@@ -23,6 +23,9 @@ For worked examples of the hooks, see [Hook examples](Hook-examples).
 | `ACEREDIS_PASSWORD` | none | AUTH password |
 | `ACEREDIS_USERNAME` | none | User name, for a Redis that uses access control lists |
 | `ACEREDIS_PREFIX` | none | Object cache key prefix, to keep two installs on one database apart |
+| `ACEREDIS_SENTINELS` | none | Sentinel addresses, separated by commas or new lines. Wins over the setting. |
+| `ACEREDIS_SENTINEL_SERVICE` | none | The Sentinel service name. Wins over the setting. |
+| `ACEREDIS_SENTINEL_PASSWORD` | none | Password for the sentinels themselves, if they have one. There is no setting for it. |
 | `ACEREDIS_SOCKET` | `/var/run/redis/redis.sock` | Unix socket. Tried first when PHP can read it. |
 | `ACEREDIS_DB` | `0` | Redis database number, used by the plugin and both drop-ins |
 | `ACEREDIS_USE_TLS` | off | Object cache connects over TLS when it cannot read the saved settings |

@@ -17,6 +17,7 @@ wp plugin get ace-redis-cache --field=version
 
 | Version | Change | What to do |
 |---|---|---|
+| 0.10.8 | Redis Sentinel support: give the plugin your sentinels and the service name and it follows the primary through a failover | Nothing, unless you run Sentinel |
 | 0.10.7 | A code review release: the plugin passes the WordPress.org Plugin Check with no errors or warnings. Nothing about what is cached, or how, has changed. | Nothing, unless your code calls `wp_cache_get_runtime_stats()` or `wp_cache_reset_runtime_stats()`: they are now `aceredis_oc_get_runtime_stats()` and `aceredis_oc_reset_runtime_stats()`. |
 | 0.10.6 | A page is stored on its first view, so the second view is a hit. New connection settings (username, socket, database, key prefix), Redis Health and OPcache panels, Varnish settings, optional cache tag headers and an optional Cloudflare integration. The plugin refreshes its own drop-ins on the first request after an update. | Nothing required. If you relied on pages being stored on their second view, return true from `aceredis_enable_first_pass_skip`. |
 | 0.10.5 | New WP-CLI commands (`status`, `flush`, `purge`, `warm`, `dropin`, `enable`, `disable`, `settings`), settings export and import, Site Health tests, and functions for keeping your own object cache groups in Redis | Nothing. All additions. |

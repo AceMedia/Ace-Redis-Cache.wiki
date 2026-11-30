@@ -19,8 +19,10 @@ Settings are stored in one option, `aceredis_cache_settings`: a site option when
 | Unix socket path | empty | | Connect by socket in place of host and port |
 | Database number | 0 | | Which Redis database this site uses |
 | Key prefix | empty | | Keeps the object caches of two installs on one database apart |
+| Sentinel addresses | empty | `sentinel_hosts` | One `host:port` per line, up to ten. Port 26379 if none given. |
+| Sentinel service name | empty | `sentinel_service` | With both Sentinel fields set, the host and port are not used. See [Requirements and hosting](Requirements-and-hosting#redis-sentinel). |
 
-Saving with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If the test fails, the previous settings stay and the message says which part failed: the socket, the sign in or the database.
+Saving with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If the test fails, the previous settings stay and the message says which part failed: the socket, the sign in, the database, or the sentinels when none of them could name a primary.
 
 The page cache drop-in runs before WordPress and cannot read these settings. When your connection is anything other than `127.0.0.1:6379` database 0, the settings screen and Site Health print the `wp-config.php` lines it needs. A constant always wins over the matching setting. See [Constants and filters](Constants-and-filters).
 

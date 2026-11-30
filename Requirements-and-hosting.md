@@ -84,7 +84,7 @@ Enter its host and port. Keep it on a private network and set a password. If the
 Managed Redis and Valkey services work, including Amazon ElastiCache.
 
 - Tick **TLS Encryption** if the service requires TLS in transit.
-- **Cluster-mode and serverless endpoints are supported.** Every command the plugin sends names a single key, and reads that used to span keys are sent one key at a time, so the server never refuses a command for crossing slots.
+- **Managed cluster-mode and serverless endpoints are supported.** These present the cluster behind one address. Every command the plugin sends names a single key, and reads that used to span keys are sent one key at a time, so the server never refuses a command for crossing slots.
 - For the page cache drop-in, set the address in `wp-config.php`. Use the `tls://` prefix for TLS:
 
 ```php
@@ -93,6 +93,39 @@ define( 'ACEREDIS_PAGE_PORT', 6379 );
 ```
 
 You are responsible for the service you choose: its cost, its terms and where it keeps data. The plugin sends it cache keys and the data being cached, which can include site content.
+
+### Redis Sentinel
+
+If your Redis runs under Sentinel, give the plugin your sentinels and the service name, not a fixed Redis address. Each time it connects, the plugin asks the sentinels which server is the primary and connects to that, in the plugin and in both drop-ins. After a failover the next request finds the new primary by itself.
+
+On the **Connection** tab:
+
+| Field | What to enter |
+|---|---|
+| Sentinel addresses | One `host:port` per line, up to ten. The port is `26379` if you leave it off. |
+| Sentinel service name | The name the sentinels know the primary by |
+
+With both set, the Redis Host and Redis Port fields are not used. The username and password are still the Redis server's own.
+
+The page cache drop-in runs before WordPress and cannot read settings, so with the page cache on, add the constants too. The settings screen and Site Health print the exact lines:
+
+```php
+define( 'ACEREDIS_SENTINELS', '10.0.0.1:26379,10.0.0.2:26379,10.0.0.3:26379' );
+define( 'ACEREDIS_SENTINEL_SERVICE', 'mymaster' );
+```
+
+If the sentinels themselves need a password, define `ACEREDIS_SENTINEL_PASSWORD`. There is no setting for it.
+
+If no sentinel can name a primary, the site carries on uncached and the header says `BYPASS; reason=redis_unavailable`.
+
+Two limits:
+
+- Sentinel is not combined with `ACEREDIS_PAGE_HOST`.
+- A local socket is never tried when Sentinel is on.
+
+### Redis Cluster
+
+The plugin works with managed services that present a cluster behind one address, because every command it sends names a single key. A self-managed cluster, where the client must follow redirects between nodes, is not supported yet.
 
 ### Sharing one Redis between sites
 
