@@ -21,7 +21,7 @@ Each group has its own switch:
 
 - Blocks that read the page or URL: Query Loops that inherit the page query, related products, upsells, cross-sells, filterable collections, the product catalogue.
 - Anything containing a mini-cart, filters, sorting or a comment form.
-- Any render that put a security token (a nonce) in its HTML or state.
+- Any render that put a security token in its HTML or state.
 
 ## Who gets cached HTML
 

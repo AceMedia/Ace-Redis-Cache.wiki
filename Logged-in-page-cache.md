@@ -13,7 +13,7 @@ A signed-in page differs from a guest page in a few known places. Each is handle
 | What differs | How it is handled |
 |---|---|
 | The toolbar: name, avatar, profile link, log-out link | Cut out of the stored copy and rendered fresh for each visitor |
-| Security tokens (WordPress calls them nonces): the REST token, form tokens, log-out links | Each is replaced by a placeholder in the stored copy. On a hit the viewer's own token is put back. |
+| Security tokens: the REST token, form tokens, log-out links | Each is replaced by a placeholder in the stored copy. On a hit the viewer's own token is put back. |
 | What the user may do: edit links, role-only blocks | The copy is keyed by group, and everyone in a group can do the same things |
 | Anything else that names the user | The page is not stored at all |
 
