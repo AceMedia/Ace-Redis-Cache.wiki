@@ -26,7 +26,7 @@ Read more: [Page cache](Page-cache) and [Object cache](Object-cache).
 
 | | |
 |---|---|
-| **[Signed-in visitors get cached pages too](Logged-in-page-cache)** | Each visitor group shares its own stored copy, with the toolbar rendered fresh and every nonce replaced for the person viewing |
+| **[Signed-in visitors get cached pages too](Logged-in-page-cache)** | Each visitor group shares its own stored copy, with the toolbar rendered fresh and every security token replaced for the person viewing |
 | **[Stale pages are served while they refresh](Purging-and-refresh)** | An edit refreshes pages rather than wiping them, so nobody queues behind a rebuild |
 | **[Drop-ins that step aside](Drop-ins)** | If Redis cannot be reached, the page renders normally. A cache fault should never become a white screen. |
 | **[At home on managed Redis](Requirements-and-hosting)** | TLS, Valkey, Redis Sentinel, and managed cluster-mode services such as ElastiCache Serverless |

@@ -55,7 +55,7 @@ curl -sI https://example.com/the-page/ | grep -i -E 'x-ace|cache-control|age|set
 ## What to leave out
 
 - Your Redis password, and the host name of a private server.
-- Cookies and nonces from your own session.
+- Cookies and security tokens from your own session.
 - Anything that identifies your visitors or customers.
 
 If a header or log line contains something private, replace it with `REDACTED` and say that you have.

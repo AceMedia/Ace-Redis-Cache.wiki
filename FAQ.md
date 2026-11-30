@@ -84,7 +84,7 @@ Page Cache, Object Cache and Transient Cache on, everything else at its default.
 
 ### Are logged-in users cached?
 
-Not by default. Signed-in visitors get live pages. You can turn on the [logged-in page cache](Logged-in-page-cache), which gives each group its own copy and swaps in each visitor's toolbar and nonces.
+Not by default. Signed-in visitors get live pages. You can turn on the [logged-in page cache](Logged-in-page-cache), which gives each group its own copy and swaps in each visitor's toolbar and security tokens.
 
 ### What happens when I publish or edit a post?
 
