@@ -163,3 +163,7 @@ Enable APCu in the PHP used by the web server. Give the web server and the user 
 - **Cloudflare**, if you enable the integration for your zone.
 
 Nothing is sent to me or to any service I run. There is no telemetry and no licence check.
+
+## Mixing web and command-line PHP versions
+
+For 0.13.0 I tested PHP 8.5.12 and 8.6.0, both using phpredis 6.3.0 and igbinary 3.2.16, on a two-site WordPress 7.1.5 installation with WooCommerce 11.3.1. Each runtime read the other’s cached pages, transients and sessions. In each direction a WP-CLI warm also produced an early guest hit on the other FPM pool. Use the same serialiser and install the matching decoding extensions wherever your web servers and scheduled jobs share Redis.

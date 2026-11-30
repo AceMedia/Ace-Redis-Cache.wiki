@@ -181,3 +181,7 @@ Turn on **Browser Cache Headers** and hits are sent with `Cache-Control: public`
 ### Campaign links
 
 Tracking parameters such as `utm_source`, `gclid` and `fbclid` are dropped from the cache key, so a paid landing is served the same stored page as the clean URL. If your CDN can ignore the same parameters, set it to, and both layers benefit. The list is on [Page cache](Page-cache#query-strings).
+
+### Use a dynamic WordPress block
+
+Add a `block` name to an explicitly registered fragment, for example `'block' => 'my-store/opening-hours'`. ARC checks that the dynamic block has no attributes, context or inner blocks and renders the registered public text. A single paragraph, span or div around that text keeps its wrapper. Other markup uses the ordinary block rendering. Direct visitors receive the inline public value. [Registration and Varnish configuration](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.0/examples/public-fragments.md)

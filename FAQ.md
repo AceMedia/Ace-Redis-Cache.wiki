@@ -174,7 +174,7 @@ PHP on the command line has its own OPcache. `wp aceredis opcache flush` and `wa
 
 ### Can AI agents manage the cache?
 
-On WordPress 6.9 and later the plugin registers four abilities: status, flush, purge and refresh. They are not offered to AI agents unless you add a filter to allow it, and each request must still come from a user who may manage the cache. See [Configuration reference](Configuration-reference#abilities).
+On WordPress 6.9 and later the plugin registers five abilities for cache status, the object cache preference, flushing, purging and refreshing. Setting the preference takes a boolean and leaves drop-in management to its own controls. They are not offered to AI agents unless you add a filter to allow it, and each request must still come from a user who may manage the cache. See [Configuration reference](Configuration-reference#abilities).
 
 ## For developers
 

@@ -121,7 +121,7 @@ Compression levels (`brotli_level_page` 9, `brotli_level_object` 5, `gzip_level_
 
 ### Image optimisation
 
-The **Caching** tab shows whether Ace Image Enhancer is active. When it is active, the settings link opens its Media screen, where you can choose the output format. Changing the output format or an existing image’s metadata gives this site a new page-cache revision. Visitors get fresh markup and older entries expire on their existing schedule.
+The **Caching** tab shows whether Ace Image Enhancer is active. When it is active, the settings link opens its Media screen, where you can choose the output format. Lens 1.4.4 can serve responsive WebP or AVIF sources alongside the original JPEG or PNG in a single cached page. A browser that cannot use the new format loads the original. Changing the output format or an existing image’s metadata gives this site a new page-cache revision. Visitors get fresh markup and older entries expire on their existing schedule.
 
 If the companion is installed but inactive, an administrator with the right permissions can activate it. If it is absent, the panel links to the product page and, for administrators who can upload plugins, the WordPress ZIP upload screen. You choose whether to install it.
 
@@ -185,6 +185,8 @@ Set the text in **Public offline message** (`offline_message`). An existing app 
 These hints are off by default (`enable_resource_hints`). On WordPress 6.1 or later, ARC can preload one local WOFF2 file that matches the block theme’s declared body font. It leaves any existing font preload in place.
 
 Under **Preconnect to these HTTPS asset hosts**, enter the hostnames you want the browser to connect to early (`resource_hint_hosts`). ARC adds at most two preconnects per page. A host must also provide a script or stylesheet queued for that page.
+
+On WordPress 6.8 or later, **Prefetch a likely next post using aggregate navigation counts** can prioritise one existing link on an eligible public post. Train and evaluate a model with aggregate post-to-post counts before enabling the checkbox. ARC collects no visitor histories. [Train and evaluate the model with WP-CLI](WP-CLI#next-post-prefetch).
 
 ![Browser resource hints on the Caching tab](img/settings/settings-resource-hints.png)
 
@@ -262,11 +264,13 @@ The plugin reports to **Tools > Site Health**.
 | OPcache | Whether it is on and has room |
 | Missed cache invalidations | Whether an invalidation is still waiting for Redis after an outage |
 
-The **Info** tab has an Ace Redis Cache section listing the settings, without the password. It is the easiest thing to copy into a bug report.
+The **Info** tab has an Ace Redis Cache section listing the settings, without the password. It also reports Redis server hits, misses, memory and keys, plus ARC’s circuit-breaker state. Shared Redis counters include activity from other sites. The status ability exposes the same measures to authorised callers.
+
+![Redis server statistics and circuit-breaker state in WordPress Site Health Info](img/settings/site-health-redis.png)
 
 ## Abilities
 
-On WordPress 6.9 and later the plugin registers four abilities: check the cache status, flush the cache, purge pages and refresh pages in place. Only users who can manage the plugin's settings can run them, and the status report never includes the Redis host and port.
+On WordPress 6.9 and later the plugin registers five abilities. You can check cache status, set the object cache preference, flush the cache, purge pages and refresh pages in place. Pass an explicit boolean `enabled` to `ace-redis-cache/set-object-cache`. The persistent object-cache drop-in has its own installation and management controls. Only users who can manage the plugin's settings can run them, and the status report never includes the Redis host and port.
 
 They are not offered to AI agents unless you turn that on:
 

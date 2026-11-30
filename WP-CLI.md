@@ -229,3 +229,15 @@ To see the plugin's scheduled events:
 ```bash
 wp cron event list | grep aceredis
 ```
+
+## Next-post prefetch
+
+For WordPress 6.8 and later, prepare a CSV with the headings `from_post_id,to_post_id,count` and one row per pair. Use two distinct periods from site-wide counts you have permission to use. Keep the later period for evaluation.
+
+```bash
+wp aceredis navigation train earlier.csv
+wp aceredis navigation evaluate later.csv
+wp aceredis navigation clear
+```
+
+Training replaces the model on this site. Evaluation reports correct predictions, attempted predictions and total transitions. Compare correct with attempted for accuracy and attempted with total for coverage. Clear removes the model when you retire it. Refresh cached post HTML and any outer page cache after changing the setting or model. [Model requirements and browser exclusions](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.0/examples/navigation-predictions.md)
