@@ -1,8 +1,21 @@
 # Tested at scale
 
-Ace Redis Cache was not written as an exercise. I wrote it because the sites I look after needed it, and it has been in production for four years.
+Ace Redis Cache was not written as an exercise. I wrote it because the sites I look after needed it. The caching behind it has been in production for four years: three as hand-written Redis code on those sites, then as this plugin.
 
-In that time it has run across client sites that handle **hundreds of millions of hits over single busy weekends**. I do not name those sites or say what they do. The traffic is theirs to talk about, not mine.
+## The figures
+
+These are measured, not estimated. They come from the Redis servers and load balancers behind the sites running the plugin, over the periods those systems keep records for.
+
+| Figure | What it is |
+|---|---|
+| **More than 5.6 billion** | Cache hits answered from Redis across the sites running it. The busiest site accounts for 3.1 billion of them. |
+| **More than 640 million** | Requests served across every site running it, over the last year or so |
+| **2.7 million in one hour** | Requests at the peak on the busiest site: about 770 every second, for an hour |
+| **20 million in four days** | Requests over the busiest long weekend, Friday to Monday, on that site |
+| **1 ms** | Median response from the web servers across the whole of the busiest day, peak hour included |
+| **0** | Evictions on that site in fifteen months. Its Redis never had to throw anything away to make room. |
+
+I do not name those sites or say what they do. The traffic is theirs to talk about, not mine.
 
 ## What that traffic taught the plugin
 

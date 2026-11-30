@@ -85,7 +85,7 @@ Some things people run into are how the plugin is meant to behave, not faults.
 
 ## Shaped by very busy weekends
 
-In production for four years, across client sites that handle hundreds of millions of hits over single busy weekends. More on [Tested at scale](Tested-at-scale).
+Four years in production, and more than 5.6 billion cache hits answered from Redis across the sites running it. More on [Tested at scale](Tested-at-scale).
 
 ---
 

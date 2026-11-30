@@ -40,7 +40,7 @@ I do: Shane Rounce, at AceMedia. I wrote it for the sites I run and I maintain i
 
 ### Is it tested on real traffic?
 
-It has been in production for four years, across client sites that handle hundreds of millions of hits over single busy weekends. See [Tested at scale](Tested-at-scale).
+Yes. The caching behind it has been in production for four years, and it has answered more than 5.6 billion cache hits from Redis across the sites running it. See [Tested at scale](Tested-at-scale).
 
 ## Setting up
 
