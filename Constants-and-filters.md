@@ -6,6 +6,12 @@ Every name uses the single `aceredis` prefix: `ACEREDIS_*` constants, `aceredis_
 
 ## Constants
 
+### The off switch
+
+| Constant | Default | What it does |
+|---|---|---|
+| `ACEREDIS_DISABLED` | off | `true` makes the plugin and both drop-ins stand aside for every request. No Redis connection is opened and no caching hooks are registered. The settings screen still loads and says the switch is set. |
+
 ### Connection
 
 | Constant | Default | What it does |
@@ -21,6 +27,7 @@ Every name uses the single `aceredis` prefix: `ACEREDIS_*` constants, `aceredis_
 | `ACEREDIS_READ_TIMEOUT` | `0.5` | Read timeout inside the plugin, seconds |
 | `ACEREDIS_OP_TIMEOUT` | `0.5` | Time allowed for one Redis operation inside the plugin |
 | `ACEREDIS_MAX_RETRIES` | `2` | Attempts per operation inside the plugin |
+| `ACEREDIS_SKIP_CONNECTION_TEST` | off | `true` lets settings be saved with the cache on without testing the connection first. For hosts where wp-admin cannot reach Redis but the front end can. |
 
 The object cache drop-in reads the plugin's saved host, port, password and TLS setting from the database when it can, and these constants when it cannot. The page cache drop-in only ever reads constants. `WP_REDIS_HOST`, `WP_REDIS_PORT` and `WP_REDIS_PASSWORD` are honoured as fallbacks for the first three.
 
@@ -45,6 +52,9 @@ Use these when pages are stored somewhere other than the object cache, for examp
 | `ACEREDIS_EARLY_STALE_BLOCKS` | on | `false` stops the drop-in using older copies of live blocks |
 | `ACEREDIS_EARLY_REFRESH_ADDR` | none | Address the background block render connects to, for example `'127.0.0.1'` |
 | `ACEREDIS_EXIT_ON_HIT` | on | `false` lets WordPress continue after a hit |
+| `ACEREDIS_CONDITIONAL` | on | `false` stops page cache hits answering `If-None-Match` and `If-Modified-Since` with `304 Not Modified` |
+| `ACEREDIS_BACKGROUND_LOCK` | unset | Path of a lock file shared by every site on a server, so background page warming takes turns |
+| `ACEREDIS_DEBUG_TRACE` | off | `true`, with `WP_DEBUG`, writes the plugin's internal trace lines to `debug.log` |
 | `ACEREDIS_BLOCK_CACHE` | unset | `true` or `false` overrides the block cache setting |
 | `DONOTCACHEPAGE` | unset | The usual WordPress signal. A page that defines it is neither served from cache nor stored. |
 
@@ -119,10 +129,13 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 | `aceredis_skip_page_cache_store` | computed | Whether this response is kept out of the cache |
 | `aceredis_page_store_block_reason` | `null` | Return a reason to refuse storing this page |
 | `aceredis_min_main_text_bytes` | `400` | Least text the main content must hold |
+| `aceredis_min_structured_text_bytes` | `40` | Least text a short main area must hold when it is real content: a heading, a paragraph, a list |
 | `aceredis_main_content_marker` | a class name | Class that marks the main content element |
 | `aceredis_crawler_bypass` | none | `['agents' => regex, 'paths' => [...]]`: crawlers served live on those paths |
 | `aceredis_early_bypass_paths` | shop paths | Paths the drop-in always sends to WordPress |
 | `aceredis_cache_page_cache_key_parts` | computed | The parts of a page key. Receives the parts and the request URI, scheme, device and host. |
+| `aceredis_expose_bypass_reason` | `true` | Return false to leave the reason out of the `X-AceRedisCache` header |
+| `aceredis_conditional_requests` | `true` | Return false to stop hits answering conditional requests with `304` |
 
 ### Lifetimes
 
@@ -165,6 +178,7 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 | `aceredis_sitemap_prime_batch_size` | `10` | URLs per batch |
 | `aceredis_sitemap_prime_delay` | `300` | Seconds between batches |
 | `aceredis_woocommerce_warm_urls` | best sellers | Shop URLs warmed after a clear |
+| `aceredis_background_lock_file` | none | The shared lock file for background warming |
 
 ### Object cache
 

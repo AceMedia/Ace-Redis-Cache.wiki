@@ -20,7 +20,7 @@ Yes, including Amazon ElastiCache, with TLS, and on cluster-mode and serverless 
 
 ### Does it cost anything?
 
-No. It is GPLv2 or later, with no paid tier, no licence key and nothing held back.
+No. It is GPLv2 or later. There is no premium version, no licence key and no feature held back.
 
 ### Does it send data anywhere?
 
@@ -89,6 +89,28 @@ No. REST responses are never stored as pages.
 ### What if Redis goes down?
 
 Pages render live and the object cache falls back to memory for each request. The site is slower but it stays up. Timeouts are short, so a slow Redis cannot hold PHP workers.
+
+If something was deleted or flushed while Redis was away, the first request that reconnects flushes this site's keys once, so nothing stale comes back.
+
+### What if the PHP Redis extension is missing?
+
+Nothing breaks. Every request is served uncached, and the cache cannot be switched on until a connection test passes.
+
+### Why was a page not cached?
+
+The `X-AceRedisCache` response header says, for example `BYPASS; reason=logged_in` or `MISS; reason=empty_main`. Every reason is listed on [Response headers](Response-headers#x-acerediscache).
+
+### How do I switch everything off in an emergency?
+
+Add `define( 'ACEREDIS_DISABLED', true );` to `wp-config.php`. The plugin and both drop-ins stand aside until you remove the line.
+
+### What happens to the drop-ins when I deactivate the plugin?
+
+The plugin removes its own `object-cache.php` and `advanced-cache.php`, and never a drop-in that belongs to something else. Activating again puts them back.
+
+### Does a cached page answer conditional requests?
+
+Yes. Each hit carries an `ETag`, and a request that sends it back gets `304 Not Modified` with no body.
 
 ### Can I keep part of a page live?
 

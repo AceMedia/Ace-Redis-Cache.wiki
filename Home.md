@@ -9,7 +9,7 @@ Welcome to the Ace-Redis-Cache wiki!
 A free Redis page cache and object cache for WordPress.<br>
 No paid tier, no upsell. It is my way of giving back.
 
-**[Install](Installation)** · **[Configure](Configuration-reference)** · **[Troubleshoot](Troubleshooting)** · **[FAQ](FAQ)**
+**[Install](Installation)** · **[Configure](Configuration-reference)** · **[Troubleshoot](Troubleshooting)** · **[FAQ](FAQ)** · **[Website](https://arc.acemedia.ninja/)**
 
 </div>
 
@@ -66,7 +66,7 @@ Some things people run into are how the plugin is meant to behave, not faults.
 - **A fresh install caches nothing.** Caching is off until you tick Enable Cache.
 - **The page cache needs WordPress 6.9 or later.** On older versions pages render live and only the object and transient caches work.
 - **Signed-in visitors get live pages** unless you turn on the [logged-in page cache](Logged-in-page-cache).
-- **A page that never says HIT** usually has a reason the plugin can tell you. See [Troubleshooting](Troubleshooting#a-page-never-shows-hit).
+- **A page that never says HIT** has a reason, and the `X-AceRedisCache` header gives it. See [Troubleshooting](Troubleshooting#a-page-never-shows-hit).
 
 ---
 
@@ -126,5 +126,5 @@ In production for four years, across client sites that handle hundreds of millio
 **Help**
 
 - **[Troubleshooting](Troubleshooting)**
-- **[FAQ](FAQ)**
+- **[FAQ](FAQ)** · **[Website](https://arc.acemedia.ninja/)**
 - **[Reporting problems](Reporting-Problems)**

@@ -50,6 +50,8 @@ On the **Connection** tab:
 
 Save, then open the **Diagnostics** tab and run the connection test. Fix the connection before going further: every other step depends on it.
 
+The plugin holds you to that. Saving with the cache enabled, or with new connection details, tests the connection first. If the test fails, your previous settings are kept and the message says what failed.
+
 ## 3. Switch it on
 
 Back on the **Connection** tab, tick **Enable Cache** and save.
@@ -102,7 +104,9 @@ curl -sI https://example.com/ | grep -i x-ace
 
 The first response says `X-AceRedisCache: MISS`. A later one says `HIT`, or `HIT (advcache)` when early serve is on.
 
-With Transient Cache off, the very first view of a path is rendered but not stored, so the `HIT` arrives on the third request, not the second. That is deliberate: the second render is the one kept.
+With Transient Cache off, the very first view of a path is rendered but not stored (`MISS; reason=first_view`), so the `HIT` arrives on the third request, not the second. That is deliberate: the second render is the one kept.
+
+Whenever a page is not served from the cache, the header says why. See [Response headers](Response-headers#x-acerediscache).
 
 If it stays on `MISS`, go to [Troubleshooting](Troubleshooting#a-page-never-shows-hit).
 
@@ -126,8 +130,10 @@ Update the plugin as usual. The next time an administrator loads a wp-admin page
 
 ## Removing it
 
-1. Untick **Enable Cache** and the cache types, and save. The plugin removes the drop-ins it owns.
-2. Remove `WP_CACHE` and any `ACEREDIS_*` constants from `wp-config.php`.
-3. Deactivate and delete the plugin. Deactivating clears the cache; deleting removes the settings.
+1. Deactivate the plugin. That clears the cache and removes its own `object-cache.php` and `advanced-cache.php` from `wp-content`. A drop-in that belongs to something else is never touched.
+2. Remove `WP_CACHE` and any `ACEREDIS_*` constants from `wp-config.php`. The plugin never writes to that file, so it does not remove them either.
+3. Delete the plugin. That removes its settings.
 
-Check that `wp-content/object-cache.php` and `wp-content/advanced-cache.php` are gone afterwards. If either is still there and carries the Ace Redis Cache name in its header, delete it by hand.
+Activating again puts the drop-ins back as your saved settings ask.
+
+To take the cache out of the way without deactivating anything, see the [emergency off switch](Troubleshooting#the-site-is-slow-or-broken-and-i-need-the-cache-out-of-the-way-now).

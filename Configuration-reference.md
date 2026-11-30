@@ -16,6 +16,8 @@ Settings are stored in one option, `aceredis_cache_settings`: a site option when
 | Password | empty | `password` | The AUTH password |
 | TLS Encryption | off | `enable_tls` | For servers that require TLS in transit |
 
+Saving with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If the test fails, the previous settings stay and the message says what failed.
+
 The Redis database number is set with the `ACEREDIS_DB` constant, so that the drop-ins and the plugin always agree. See [Constants and filters](Constants-and-filters).
 
 ## Caching

@@ -30,43 +30,42 @@ Run the connection test on the **Diagnostics** tab. If it fails, see [Cannot con
 
 Signed-in visitors get live pages by default. So does anyone with a WooCommerce basket. Test in a private window or with `curl`.
 
-### 5. Have you asked more than twice?
+### 5. Read the reason in the header
 
-With Transient Cache off, the first view of a path is rendered and not stored. The second view is stored. The **third** is the first `HIT`.
+From 0.10.4 the header says why a page was not cached:
 
-### 6. Does the header say BYPASS?
-
-| Header | Fix |
-|---|---|
-| `BYPASS private` | The post is password-protected, or the response says `private`, `no-store` or `no-cache`. Find what sets that `Cache-Control` header. |
-| `BYPASS donotcachepage` | A plugin or theme defines `DONOTCACHEPAGE` for this page. That is a request not to cache it. |
-| `BYPASS preview` | You are looking at a preview |
-| `BYPASS param` | Remove `?aceredis_nocache=1` |
-
-### 7. Is the page being refused?
-
-Turn on `WP_DEBUG` and view the page source. The last line gives the reason:
-
-```html
-<!-- AceRedisCache: page_cache=SKIP reason=empty_main -->
+```text
+X-AceRedisCache: BYPASS; reason=cookie
 ```
 
-| Reason | Fix |
+`BYPASS` means the cache was not used for this request. `MISS` with a reason means the page was rendered but not stored.
+
+| Reason | What to do |
 |---|---|
-| `empty_main` | The main content holds under 400 bytes of text. Common on a new site with a near-empty home page, or a theme whose content is outside `<main>`. Add content, or lower the threshold with `aceredis_min_main_text_bytes`. |
-| `status_not_200`, `is_404` | The page is not returning a 200 |
+| `first_view` | Nothing. With Transient Cache off, a page is stored on its second view, so the third request is the first `HIT`. |
+| `logged_in`, `cookie` | You are not testing as a guest. Clear cookies or use `curl`. |
+| `query_string` | Remove the query string, or `?aceredis_nocache=1` |
+| `excluded_path` | The path is excluded: a shop page, a sitemap, or one added by the `aceredis_cache_excluded_urls` filter |
+| `private_response` | Something sends a `Cache-Control` of `private`, `no-store` or `no-cache`. Find what sets it. |
+| `donotcachepage` | A plugin or theme defines `DONOTCACHEPAGE` for this page. That is a request not to cache it. |
+| `preview` | You are looking at a preview |
+| `warming` | A post was just saved. Try again in a moment. |
+| `redis_unavailable` | See [Cannot connect to Redis](#cannot-connect-to-redis) |
+| `outage_recovery` | Redis was down during an edit. Stored pages are being cleared once, then caching resumes. |
+| `empty_main` | The main content did not render. Check the page has content, and that the theme outputs it inside `<main>` or `<body>`. |
+| `empty_body`, `status_not_200`, `is_404` | The page is not returning a normal 200 response |
 | `is_search`, `is_feed` | Not cached by design |
-| `private_response` | Something sends a `Cache-Control` that forbids shared caching |
-| `protected_post` | The post has a password |
-| `host=... reason=mismatch` | The request came in on a host name that is not the site's address. See the next step. |
-| `ip_host` | The site was requested by IP address |
+| `protected_post` | The post has a password or is not published |
+| `host_mismatch`, `ip_host` | See the next step |
 | `local_dev_asset_reference` | The page links to assets on a local development address |
 
-### 8. Does the address match?
+On versions before 0.10.4 the header gives fewer reasons. Turn on `WP_DEBUG` and read the last line of the page source instead.
+
+### 6. Does the address match?
 
 A page is only stored when the request's host matches the site address in **Settings > General**. `www.example.com` against a site address of `example.com` is a mismatch, as is an IP address or a staging name. Request the site by its own address.
 
-### 9. Is something else changing the response?
+### 7. Is something else changing the response?
 
 Another caching or optimisation plugin, or code that starts its own output buffer, can leave the plugin with nothing to store. Turn other page caches off. Only one page cache should be active on a site.
 
@@ -88,6 +87,14 @@ The drop-in reports why.
 ---
 
 ## Cannot connect to Redis
+
+From 0.10.4 the cache cannot be switched on until Redis answers. Saving the settings with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If it fails, your previous settings stay and the message says what failed: extension missing, connection refused, authentication or timeout.
+
+If wp-admin cannot reach Redis but the front end can, skip the test:
+
+```php
+define( 'ACEREDIS_SKIP_CONNECTION_TEST', true );
+```
 
 **Check the extension first.**
 
@@ -144,6 +151,7 @@ In order of how much they turn off:
 | `define( 'ACEREDIS_EARLY_SERVE', false );` | Hits are served by WordPress, not the drop-in |
 | `define( 'ACEREDIS_OC_BYPASS', true );` | Object cache off |
 | `define( 'WP_CACHE', false );` | Page cache drop-in not loaded |
+| `define( 'ACEREDIS_DISABLED', true );` | Everything off, without touching the settings. The plugin and both drop-ins stand aside for every request. Remove the line to switch back on. |
 | Untick **Enable Cache** | Everything off |
 
 Then find the cause with a clear head.
@@ -203,6 +211,12 @@ redis-cli -n 0 info keyspace
 ```
 
 **Scheduled events do not run, or `wp cron event list` looks wrong.** Make sure the `object-cache.php` in `wp-content` matches the plugin's copy. See [Drop-ins](Drop-ins#checking-their-state).
+
+---
+
+## debug.log is full of Ace Redis Cache lines
+
+Update to 0.10.4. The plugin's internal trace lines are then written only when `wp-config.php` has `define( 'ACEREDIS_DEBUG_TRACE', true );` as well as `WP_DEBUG`. Real problems, such as a connection that failed, are still logged under `WP_DEBUG`.
 
 ---
 

@@ -34,24 +34,26 @@ Desktop and mobile visitors get separate copies, as do `http` and `https`.
 
 ## Pages the plugin refuses to store
 
-A page can be eligible and still not be stored. The plugin checks what was rendered before keeping it, so a broken render never replaces a good one:
+A page can be eligible and still not be stored. The plugin checks what was rendered before keeping it, so a broken render never replaces a good one. The reason is sent in the response header:
+
+```text
+X-AceRedisCache: MISS; reason=empty_main
+```
 
 | Reason | Meaning |
 |---|---|
-| `protected_post` | The post needs a password |
-| `private_response` | The response headers forbid shared caching |
+| `first_view` | With the transient cache off, the first view of a path is not stored. The second is. |
+| `protected_post` | The post needs a password or is not published |
 | `empty_body` | Nothing was rendered |
 | `is_404`, `status_not_200` | Not a successful page |
 | `is_search`, `is_feed` | Not stored by design |
-| `empty_main` | The main content holds under 400 bytes of text |
+| `empty_main` | The main content did not render |
+| `host_mismatch`, `ip_host` | The request came in on an address that is not the site's own |
+| `local_dev_asset_reference` | The page links to assets on a local development address |
 
-With `WP_DEBUG` on, the reason is added to the end of the page as an HTML comment:
+The `empty_main` check looks for the page's `<main>` element, then falls back to `<body>`. A short main area that holds real content (a heading, a paragraph, a list) counts as a rendered page, so a new site on a default theme gets its home page cached; an empty one is refused. The two thresholds are the `aceredis_min_main_text_bytes` (400) and `aceredis_min_structured_text_bytes` (40) filters. You can add checks of your own with `aceredis_page_store_block_reason`.
 
-```html
-<!-- AceRedisCache: page_cache=SKIP reason=empty_main -->
-```
-
-The `empty_main` check looks for the page's `<main>` element, then falls back to `<body>`. A page that is short on purpose can lower the threshold with the `aceredis_min_main_text_bytes` filter. You can add checks of your own with `aceredis_page_store_block_reason`.
+The full list of reasons, including why the cache was bypassed altogether, is on [Response headers](Response-headers#x-acerediscache).
 
 ## Query strings
 
@@ -137,6 +139,10 @@ Both are off by default.
 ## Browser cache headers
 
 Off by default. When on, page cache hits send `Cache-Control: public` with the max-age you set, `Expires` and `Vary: Cookie`, so browsers and proxies may reuse the page. Leave it off if you are unsure: a page in a visitor's browser cannot be purged.
+
+## Conditional requests
+
+Each hit carries an `ETag`. A browser or crawler that already holds that copy and says so gets `304 Not Modified` with no body, which saves the transfer as well as the render. See [Response headers](Response-headers#etag-and-conditional-requests).
 
 ## Custom routes
 

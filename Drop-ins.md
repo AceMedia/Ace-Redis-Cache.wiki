@@ -69,9 +69,19 @@ cp wp-content/plugins/ace-redis-cache/assets/dropins/advanced-cache.php wp-conte
 
 An older drop-in beside a newer plugin usually still works, but it is the first thing to check when behaviour does not match this wiki.
 
-## Deactivating
+## Deactivating and deleting
 
-Deactivating the plugin clears the cache but does not remove the drop-ins. Turn the caches off in the settings first, which does remove them, or delete the two files by hand. See [Installation: removing it](Installation#removing-it).
+Deactivating the plugin removes `object-cache.php` and `advanced-cache.php` from `wp-content`, but only the copies that carry its own name. On a multisite network they are removed when the plugin is deactivated for the network. Activating again puts them back as your saved settings ask. Deleting the plugin removes them too, if they are still there.
+
+Before 0.10.4 the drop-ins were left behind on deactivation and had to be removed by turning the caches off first, or by hand.
+
+## The emergency off switch
+
+```php
+define( 'ACEREDIS_DISABLED', true );
+```
+
+With that in `wp-config.php` both drop-ins stand aside without being removed: `object-cache.php` hands over to WordPress's own in-memory cache and `advanced-cache.php` returns at once. The settings screen still loads and says the switch is set.
 
 ## What the drop-ins read before WordPress has loaded
 

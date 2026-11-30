@@ -70,6 +70,10 @@ Keys are prefixed with a short hash made from `WP_CACHE_KEY_SALT`, the database 
 
 The object cache fails open. If the connection cannot be made, the request carries on with an in-memory cache, exactly as WordPress behaves with no drop-in. Connect and read timeouts are short (half a second and under) so a slow Redis cannot hold PHP workers.
 
+## After an outage
+
+If Redis cannot be reached at the moment something is deleted or flushed, that change would be lost, and the old entry would still be there when Redis came back. So the plugin leaves a small marker file in `wp-content`, and the first request that reconnects flushes this site's own keys once, object cache and cached pages, then removes the marker. Another site's keys on the same server are never touched.
+
 ## The emergency switch
 
 To take the object cache out of the picture without touching files:
@@ -79,6 +83,8 @@ define( 'ACEREDIS_OC_BYPASS', true );
 ```
 
 For a single request, add `?aceredis_oc_bypass=1` to the URL.
+
+To switch off the page cache as well, use `ACEREDIS_DISABLED`. See [Drop-ins](Drop-ins#the-emergency-off-switch).
 
 ## Diagnostics
 

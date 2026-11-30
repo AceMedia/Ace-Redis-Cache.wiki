@@ -4,7 +4,7 @@ I read every issue. A report with the details below can usually be answered in o
 
 ## Before you report
 
-- Work through [Troubleshooting](Troubleshooting). Most "never says HIT" reports are one of the nine steps there.
+- Work through [Troubleshooting](Troubleshooting). Most "never says HIT" reports are answered by the steps there.
 - Make sure the drop-ins match the plugin version. See [Drop-ins](Drop-ins#checking-their-state).
 - Search the [open and closed issues](https://github.com/AceMedia/Ace-Redis-Cache/issues?q=is%3Aissue).
 

@@ -17,6 +17,7 @@ wp plugin get ace-redis-cache --field=version
 
 | Version | Change | What to do |
 |---|---|---|
+| 0.10.4 | The cache can only be switched on once Redis answers. `X-AceRedisCache` now ends with a reason when a page was not cached, in the form `BYPASS; reason=...`. Deactivating removes the plugin's drop-ins. Hits answer conditional requests with `304`. New `ACEREDIS_DISABLED` off switch. | If a script or monitor reads the old values such as `BYPASS private`, update it to the new form |
 | 0.10.3 | No fatal error on servers without the PHP Redis extension. With it missing, every request is served uncached. | Update if you are on anything earlier |
 | 0.10.0 | Every constant, hook, function and WP-CLI command moved to the single `aceredis` prefix | Rename `ACE_REDIS_*`, `ACE_OC_*` and `ACE_RC_*` constants in `wp-config.php` to `ACEREDIS_*`. Use `wp aceredis ...`. Cached pages and objects are unaffected. |
 | 0.9.1 | Saving a post no longer flushes the whole object cache | Nothing, unless your code relied on that flush. `ACEREDIS_OC_FLUSH_ON_POST_CHANGE` brings it back. |

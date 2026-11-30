@@ -8,22 +8,65 @@ curl -sI https://example.com/ | grep -i -E 'x-ace|cache-control|age'
 
 ## X-AceRedisCache
 
-The result from the page cache.
+The result from the page cache. It is sent on every front-end page request, and when a page was not served from the cache it says why.
 
 | Value | Meaning |
 |---|---|
-| `MISS` | No stored copy was used. The page was rendered, and stored if it was allowed to be. |
 | `HIT` | Served from the page cache by the plugin, after WordPress loaded |
 | `HIT-COMPRESSED` | As `HIT`, sent as the stored compressed copy |
 | `HIT (advcache)` | Served by the drop-in before WordPress loaded |
 | `HIT (advcache, stale)` | As above, a stale copy. Its refresh has been queued. |
-| `BYPASS private` | A password-protected post, or a response marked private or no-store |
-| `BYPASS donotcachepage` | The page defined `DONOTCACHEPAGE` |
-| `BYPASS param` | The request carried `?aceredis_nocache=1` |
-| `BYPASS preview` | A preview or the Customizer |
-| `BYPASS crawler` | A crawler rule sent this request to a live render |
+| `BYPASS; reason=...` | The cache was not used for this request |
+| `MISS; reason=...` | The page was rendered but not stored |
+| `MISS` | The page was rendered and stored. The next request should be a hit. |
 
-No `X-AceRedisCache` header at all means the page cache never started for the request: the visitor was signed in, the request was not a `GET`, the route is excluded, the page cache is off, or WordPress is older than 6.9.
+### BYPASS reasons
+
+| Reason | Meaning |
+|---|---|
+| `logged_in` | A signed-in visitor, unless the [logged-in page cache](Logged-in-page-cache) covers their group |
+| `cookie` | A basket, session, comment author or protected post cookie |
+| `query_string` | A query parameter that changes the response: basket actions, password reset, `?aceredis_nocache=1` |
+| `excluded_path` | Basket, checkout and account pages, sitemaps when excluded, and any path the site excludes |
+| `method` | Not a `GET` request |
+| `crawler` | A search crawler on a route the site renders differently for crawlers |
+| `preview` | A preview or the Customizer |
+| `private_response` | The response is marked `private`, `no-store` or `no-cache` |
+| `donotcachepage` | Something defined `DONOTCACHEPAGE` for this page |
+| `warming` | The short pause after a post is saved |
+| `redis_unavailable` | Redis, or the PHP Redis extension, could not be reached |
+| `outage_recovery` | An invalidation was missed while Redis was down, so stored pages are being cleared first |
+
+### MISS reasons
+
+| Reason | Meaning |
+|---|---|
+| `first_view` | With the transient cache off, a page is stored on its second view |
+| `empty_main` | The main content did not render |
+| `empty_body` | The response had no body |
+| `is_404`, `status_not_200` | Not a successful page |
+| `is_search`, `is_feed` | Not stored by design |
+| `protected_post` | A password-protected or unpublished post |
+| `host_mismatch`, `ip_host` | The request came in on an address that is not the site's own |
+| `local_dev_asset_reference` | The page links to assets on a local development address |
+
+A site can add reasons of its own with the `aceredis_page_store_block_reason` filter.
+
+To leave the reasons out of the header:
+
+```php
+add_filter( 'aceredis_expose_bypass_reason', '__return_false' );
+```
+
+Before 0.10.4 the header carried no reason for most misses, and the bypass values were written `BYPASS private`, `BYPASS param`, `BYPASS preview` and so on.
+
+## ETag and conditional requests
+
+Each page cache hit carries an `ETag` that names the stored copy. A browser or crawler that sends it back in `If-None-Match`, or sends a matching `If-Modified-Since`, gets `304 Not Modified` with no body. That works from the drop-in and from WordPress alike, and the cache status header is still sent.
+
+- `Last-Modified` is sent only when **Browser Cache Headers** is on.
+- Signed-in copies and pages with live blocks always send the full page.
+- Switch it off with `define( 'ACEREDIS_CONDITIONAL', false );` or the `aceredis_conditional_requests` filter.
 
 ## X-Ace-Early
 
@@ -47,7 +90,7 @@ What the `advanced-cache.php` drop-in did before WordPress loaded. It appears on
 
 Every value ends `; dark-launch` until `ACEREDIS_EARLY_SERVE` is set to `true`. In dark launch the drop-in reports what it would have done and then lets WordPress handle the request.
 
-No `X-Ace-Early` header means the drop-in stood aside before looking: a login or basket cookie, a non-`GET` request, a REST or admin path, `WP_CACHE` not set, or the Redis extension missing.
+No `X-Ace-Early` header means the drop-in stood aside before looking: a login or basket cookie, a non-`GET` request, a REST or admin path, `WP_CACHE` not set, or the Redis extension missing. For front-end pages `X-AceRedisCache` gives the reason.
 
 ## X-AceRedisCache-Variant
 
@@ -103,7 +146,7 @@ Requests carrying any of them always reach WordPress and are never answered from
 
 ## In the page source
 
-With `WP_DEBUG` on, a page that was rendered but not stored ends with a comment giving the reason:
+The reason a page was not stored is in the `X-AceRedisCache` header. With `WP_DEBUG` on, the page also ends with a comment giving it:
 
 ```html
 <!-- AceRedisCache: page_cache=SKIP reason=empty_main -->
