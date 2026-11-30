@@ -1,0 +1,143 @@
+# FAQ
+
+## The basics
+
+### What does it do?
+
+It keeps finished pages and WordPress's object cache in Redis, so most requests are answered without rebuilding the page or re-running the queries behind it.
+
+### Do I need Redis?
+
+Yes. The plugin uses a Redis or Valkey server and PHP's Redis extension. It does not come with either. See [Requirements and hosting](Requirements-and-hosting).
+
+### Does it work with Valkey?
+
+Yes.
+
+### Does it work on managed services?
+
+Yes, including Amazon ElastiCache, with TLS, and on cluster-mode and serverless endpoints.
+
+### Does it cost anything?
+
+No. It is GPLv2 or later, with no paid tier, no licence key and nothing held back.
+
+### Does it send data anywhere?
+
+Only to the Redis server you configure, to a Varnish you run, and to your own site when warming pages. There is no telemetry.
+
+### Who makes it?
+
+I do: Shane Rounce, at AceMedia. I wrote it for the sites I run and I maintain it.
+
+### Is it tested on real traffic?
+
+It has been in production for four years, across client sites that handle hundreds of millions of hits over single busy weekends. See [Tested at scale](Tested-at-scale).
+
+## Setting up
+
+### I activated it and nothing is cached. Why?
+
+A fresh install starts with caching off, on purpose. Connect it to Redis, tick **Enable Cache**, choose the cache types and add `WP_CACHE` to `wp-config.php`. See [Installation](Installation).
+
+### Do I have to copy the drop-ins myself?
+
+No. The plugin installs and updates them when you save the settings. You only copy them yourself when your deploy rebuilds `wp-content` from version control. See [Drop-ins](Drop-ins).
+
+### Can I use just the page cache, or just the object cache?
+
+Yes. Each has its own switch.
+
+### Can I use it with another caching plugin?
+
+Run one page cache and one object cache per site. Two page caches store each other's output, and two plugins cannot both own `object-cache.php`. Ace Redis Cache will not overwrite a drop-in that belongs to something else, so turn the other off first.
+
+### Which WordPress version do I need?
+
+5.0 or later for the object and transient caches, 6.5 for the block cache and 6.9 for the page cache.
+
+### Which settings should I start with?
+
+Page Cache, Object Cache and Transient Cache on, everything else at its default. Add early serve once the `X-Ace-Early` header shows hits. Turn on the block cache if your pages have product grids or query loops. Leave minification, compression and browser cache headers until the rest is settled.
+
+## How it behaves
+
+### Are logged-in users cached?
+
+Not by default. Signed-in visitors get live pages. You can turn on the [logged-in page cache](Logged-in-page-cache), which gives each group its own copy and swaps in each visitor's toolbar and nonces.
+
+### What happens when I publish or edit a post?
+
+The post's page and the listings that show it are refreshed in the background. Visitors keep getting the stored copy until the new one is ready. See [Purging and refresh](Purging-and-refresh).
+
+### What does clearing a URL remove?
+
+Clearing a clean path removes that page and its recorded query-string variants. Clearing a URL with a meaningful query string removes that exact variant. Tracking parameters are ignored.
+
+### Do campaign links get their own cached copy?
+
+No. Tracking parameters such as `utm_source`, `gclid` and `fbclid` are dropped from the cache key, so a campaign link is served the same stored page as the clean URL.
+
+### Do mobile and desktop share a copy?
+
+No. Each has its own, so themes that send different markup to phones work.
+
+### Is the REST API cached?
+
+No. REST responses are never stored as pages.
+
+### What if Redis goes down?
+
+Pages render live and the object cache falls back to memory for each request. The site is slower but it stays up. Timeouts are short, so a slow Redis cannot hold PHP workers.
+
+### Can I keep part of a page live?
+
+Yes. List the block under Block Exclusions and treat excluded blocks as dynamic. The rest of the page is cached and that block is rendered on each hit. See [Page cache](Page-cache#live-blocks).
+
+### Does it minify CSS and JavaScript files?
+
+No. Minification applies to the HTML of a page as it is stored. It does not bundle or rewrite asset files.
+
+### Does it work with WooCommerce?
+
+Yes. Basket, checkout and account pages are never cached, and anyone with something in their basket gets live pages. See [WooCommerce](WooCommerce).
+
+### Does it work on multisite?
+
+Yes. Network activate it for one set of settings across the network. See [Multisite](Multisite).
+
+### Does it work behind Varnish or a CDN?
+
+Yes. Purges are mirrored to Varnish for you, and there are hooks for telling a CDN. See [Varnish and CDNs](Varnish-and-CDNs).
+
+## For developers
+
+### How do I purge or refresh from my own plugin?
+
+```php
+if ( function_exists( 'aceredis_refresh_urls' ) ) {
+	aceredis_refresh_urls( array( get_permalink( $post_id ) ) );
+}
+```
+
+Use a refresh when you know which pages changed. Use `aceredis_soft_purge_page_cache()` when the whole site did. See [Purging and refresh](Purging-and-refresh).
+
+### How do I stop one page being cached?
+
+Define `DONOTCACHEPAGE` while rendering it, or add its path with the `aceredis_cache_excluded_urls` filter.
+
+### Why does my cached value disappear?
+
+The object cache refuses values over 64 KB, only stores certain groups in Redis, and caps every lifetime at a day by default. See [Object cache](Object-cache#limits).
+
+### Were the names different before?
+
+Yes. Before 0.10.0, constants began `ACE_REDIS_`, `ACE_OC_` or `ACE_RC_`, hooks began `ace_redis_` or `ace_rc_`, and the commands were `wp ace ...`. Everything now uses the single `aceredis` prefix. If you are following an older note, translate the names.
+
+### Where is the changelog?
+
+In [`readme.txt`](https://github.com/AceMedia/Ace-Redis-Cache/blob/main/readme.txt) in the repository. See [Changelog](Changelog).
+
+### How do I report a bug?
+
+See [Reporting problems](Reporting-Problems).

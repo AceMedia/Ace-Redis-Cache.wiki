@@ -1,0 +1,99 @@
+# Requirements and hosting
+
+## What you need
+
+| Need | Detail |
+|---|---|
+| PHP | 7.4 or later. Compatibility is checked up to PHP 8.6. |
+| WordPress | 5.0 or later. See the table below for what each version unlocks. |
+| PHP Redis extension | `phpredis`, also packaged as `php-redis` or `ext-redis`. |
+| A Redis or Valkey server | One your web server can reach. |
+| `WP_CACHE` | Set to `true` in `wp-config.php` for the page cache. |
+
+Optional:
+
+- **Brotli or zlib** in PHP, to compress stored pages.
+- **PHP-FPM and curl**, for the background render of live blocks (see [Page cache](Page-cache#live-blocks)).
+- **WP-Cron or a system cron** that runs reliably. Background refresh after an edit runs from cron.
+
+## WordPress versions
+
+| WordPress | Object and transient cache | Page cache and minification | Block cache |
+|---|---|---|---|
+| 5.0 to 6.4 | yes | no, pages render live | no |
+| 6.5 to 6.8 | yes | no, pages render live | yes |
+| 6.9 and later | yes | yes | yes |
+
+The page cache stores the page from WordPress's own response buffer, which arrived in 6.9. On older versions the page cache settings are kept for when you upgrade, and nothing is stored or replayed in the meantime.
+
+## The PHP Redis extension
+
+On Debian or Ubuntu:
+
+```bash
+sudo apt install php-redis
+```
+
+Then restart PHP-FPM or your web server. Check both the web and command line PHP have it, since they can be different versions:
+
+```bash
+php -m | grep -i redis
+```
+
+Install the extension **before** you enable the cache. The plugin shows a notice in wp-admin while it is missing.
+
+## Where Redis can run
+
+### On the same machine
+
+The simplest setup, and the fastest. Host `127.0.0.1`, port `6379`. If Redis listens on a Unix socket that PHP can read, the drop-ins try the socket first; the default path is `/var/run/redis/redis.sock` and `ACEREDIS_SOCKET` changes it.
+
+Give Redis a memory limit and an eviction policy that suits a cache, for example:
+
+```text
+maxmemory 512mb
+maxmemory-policy allkeys-lru
+```
+
+### On another server
+
+Enter its host and port. Keep it on a private network and set a password. Network latency is paid on every cache read, so keep it close to the web server.
+
+### A managed service
+
+Managed Redis and Valkey services work, including Amazon ElastiCache.
+
+- Tick **TLS Encryption** if the service requires TLS in transit.
+- **Cluster-mode and serverless endpoints are supported.** Every command the plugin sends names a single key, and reads that used to span keys are sent one key at a time, so the server never refuses a command for crossing slots.
+- For the page cache drop-in, set the address in `wp-config.php`. Use the `tls://` prefix for TLS:
+
+```php
+define( 'ACEREDIS_PAGE_HOST', 'tls://my-cache.example.cache.amazonaws.com' );
+define( 'ACEREDIS_PAGE_PORT', 6379 );
+```
+
+You are responsible for the service you choose: its cost, its terms and where it keeps data. The plugin sends it cache keys and the data being cached, which can include site content.
+
+### Sharing one Redis between sites
+
+Several sites can share a Redis. Give each its own database number so their keys and flushes never meet:
+
+```php
+define( 'ACEREDIS_DB', 3 );
+```
+
+Page keys include the site's host name and object cache keys carry a per-site prefix and generation number, so sites sharing a database do not read each other's entries. A separate database is still cleaner, and it lets you inspect or empty one site alone.
+
+Cluster-mode servers only have database 0. There, rely on the per-site keys.
+
+## Hosting without Redis
+
+Some shared hosting has no Redis and no way to add one. The plugin cannot cache anything there. Ask your host whether Redis or Valkey is available, or use a managed service the server is allowed to connect to.
+
+## What the plugin connects to
+
+- **Redis or Valkey**, at the address you configure, while caching is enabled.
+- **Varnish**, only if one is found on `127.0.0.1:6081` or you name one. See [Varnish and CDNs](Varnish-and-CDNs).
+- **Your own site**, when it warms or refreshes pages.
+
+Nothing is sent to me or to any service I run. There is no telemetry and no licence check.
