@@ -27,6 +27,8 @@ On the **Caching** tab, under **Edge and Proxy Caches**:
 | Flush | Bans the whole site in Varnish |
 | Last purge | The result of the most recent purge sent to each server |
 
+[![The Edge and Proxy Caches section of the Caching tab, with the header switches and Varnish settings](img/settings/settings-edge-caches.png)](img/settings/settings-edge-caches.png)
+
 In automatic mode the plugin looks for Varnish on `127.0.0.1:6081`, at most once every ten minutes, and does nothing if it is not there.
 
 The same from the command line: `wp aceredis varnish status`, `test` and `flush`.

@@ -56,6 +56,8 @@ define( 'WP_CACHE', true );
 
 The full walk-through is on [Installation](Installation).
 
+[![A click through the four tabs of the settings screen, ending on a passed connection test](img/settings/settings-tour.gif)](img/settings/settings-tour.gif)
+
 ---
 
 ## Important notes (read this)

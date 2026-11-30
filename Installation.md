@@ -52,7 +52,11 @@ On the **Connection** tab:
 | Database number | `0` unless several sites share the server |
 | Key prefix | Optional. Keeps the object caches of two installs on one Redis database apart. |
 
+[![The Connection tab of the settings screen](img/settings/settings-connection.png)](img/settings/settings-connection.png)
+
 Save, then open the **Diagnostics** tab and run the connection test. Fix the connection before going further: every other step depends on it.
+
+[![The Diagnostics tab after a passed connection test](img/settings/settings-diagnostics.png)](img/settings/settings-diagnostics.png)
 
 The plugin holds you to that. Saving with the cache enabled, or with new connection details, tests the connection first. If the test fails, your previous settings are kept and the message says what failed.
 
@@ -69,6 +73,8 @@ On the **Caching** tab choose what to cache:
 | Transient Cache | Sends transients to Redis through the object cache drop-in | `object-cache.php` |
 
 For a full setup, turn on all three.
+
+[![The Caching tab with the page cache, object cache and transient cache switched on](img/settings/settings-caching.png)](img/settings/settings-caching.png)
 
 ## 4. Tell WordPress to load the page cache
 

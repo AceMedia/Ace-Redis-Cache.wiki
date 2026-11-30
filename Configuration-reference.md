@@ -2,6 +2,8 @@
 
 Every setting on **Settings > Ace Redis Cache**, tab by tab, with its default.
 
+[![A click through the four tabs of the settings screen](img/settings/settings-tour.gif)](img/settings/settings-tour.gif)
+
 Settings are stored in one option, `aceredis_cache_settings`: a site option when the plugin is network activated, an ordinary option otherwise. The name in the third column is the key inside that option.
 
 **Saving the settings clears the cache.** The one exception: a save that only changes block cache settings retires block entries and leaves pages and objects alone. On a busy site, change settings at a quiet time.
@@ -177,6 +179,8 @@ Nothing to set here. The tab has:
 - **Redis Health**: how often Redis finds what it is asked for, memory used against the server's limit, evicted keys, the eviction policy, and this site's cached page count. It warns when the policy would refuse writes once memory is full or throw keys away at random, and when memory is nearly full. Where a managed service does not allow the `INFO` or `CONFIG` commands, the panel says those figures are not available and caching carries on.
 - **OPcache**: with OPcache Helpers on, whether OPcache is full and which `php.ini` setting to raise.
 - **Export settings** and **Import settings**: see below.
+
+[![The Redis Health panel on the Diagnostics tab](img/settings/settings-redis-health.png)](img/settings/settings-redis-health.png)
 
 ## Copying settings to another site
 
