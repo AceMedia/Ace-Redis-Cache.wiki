@@ -85,6 +85,8 @@ wp aceredis warm status --format=json
 wp aceredis warm run --limit=20
 ```
 
+When popular-post ranking is enabled, `last.popular_checked` in the JSON status counts how many ranked URLs the last batch checked.
+
 `status` reports the schedule, cursor and last batch. `run` checks the next batch even if scheduled warming is off. It still observes the pause filter and load limit. Missing pages go to the normal background refresher. Add `--now` to run a refresher batch immediately. Any pages it cannot finish stay queued.
 
 On the single-server APCu back end, command-line PHP cannot see pages held by the web server. A command-line or system cron pass can therefore queue pages already stored. The web request running WP-Cron can check them directly.

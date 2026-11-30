@@ -23,6 +23,7 @@ For worked examples of the hooks, see [Hook examples](Hook-examples).
 | `ACEREDIS_PASSWORD` | none | AUTH password |
 | `ACEREDIS_USERNAME` | none | User name, for a Redis that uses access control lists |
 | `ACEREDIS_PREFIX` | none | Object cache key prefix, to keep two installs on one database apart |
+| `ACEREDIS_PUBLIC_ESI_TOKEN` | none | Dedicated origin secret shared with the Varnish configuration, at least 32 bytes. See [Public text fragments](Varnish-and-CDNs#public-text-fragments). |
 | `ACEREDIS_CLUSTER_NODES` | none | Redis Cluster seed addresses, separated by commas. The plugin and both drop-ins discover the other nodes. Use database 0. |
 | `ACEREDIS_BACKEND` | `redis` | Selects the cache back end. A single-server site without Redis can use `apcu`. |
 | `ACEREDIS_SENTINELS` | none | Sentinel addresses, separated by commas or new lines. Wins over the setting. |
@@ -184,6 +185,8 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 
 | Filter | Default | Changes |
 |---|---|---|
+| `aceredis_public_fragments` | empty list | Register public text callbacks and their lifetimes by slug. |
+| `aceredis_offline_provider_active` | `false` | Return true when an existing web app is responsible for offline support. |
 | `aceredis_warm_paused` | `false` | Return true to pause cache warmer checks. |
 | `aceredis_warm_urls` | computed | URLs considered by the cache warmer. The configured list cap still applies. |
 | `aceredis_recache_on_edit` | `true` | Whether edits recache pages at all |

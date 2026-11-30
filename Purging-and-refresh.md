@@ -116,6 +116,8 @@ The optional warmer checks for missing desktop page entries and passes their URL
 
 Use `aceredis_warm_urls` to change the list and `aceredis_warm_paused` to pause scheduled or manual checks. The [settings reference](Configuration-reference#cache-warming) lists the limits. To check the cursor or run a batch now, see [WP-CLI](WP-CLI#cache-warmer).
 
+With **Prioritise popular posts when Ace Popular Posts is active** enabled, ARC reads the aggregate counts already held by Ace Popular Posts. A batch of eight can check up to two ranked, eligible URLs. The ordinary list supplies the other slots, or the whole batch if the companion is unavailable. ARC does not start recording visits. The most recent run reports `last.popular_checked` in `wp aceredis warm status --format=json`.
+
 On WooCommerce sites the best-selling products (20 by default) are warmed after a clear.
 
 Filters for tuning the refresher: `aceredis_prime_parallel`, `aceredis_prime_timeout`, `aceredis_prime_time_budget` and `aceredis_prime_continue_delay`.

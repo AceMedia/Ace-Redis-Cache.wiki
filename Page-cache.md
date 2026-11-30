@@ -163,3 +163,9 @@ add_filter( 'wp_template_enhancement_output_buffer', 'my_rewrite', 5 );
 ```
 
 An output buffer of your own, started on `template_redirect` or `template_include`, wraps the page after it has been stored. The first view looks right and every cache hit loses the change.
+
+## Compression negotiation
+
+From 0.12.0, the early drop-in and WordPress both check whether the browser accepts the stored encoding. ARC respects a quality value of zero for gzip or Brotli, validates compressed content before serving it and preserves other response fields already named in `Vary`. Refresh your version-controlled page-cache drop-in when updating to this release.
+
+![Compression control on the Caching tab](img/settings/settings-compression.png)

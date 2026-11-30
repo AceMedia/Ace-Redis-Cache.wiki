@@ -51,3 +51,7 @@ curl -sI https://two.example.com/ | grep -i x-ace
 ```
 
 Each should go from `MISS` to `HIT` on its own, and each should show its own content.
+
+## Offline home page
+
+Select the participating site IDs on the Caching tab. Each eligible site uses its own worker scope and cache. The root site of a path-based network is excluded so its worker cannot cover every child site. [Offline home page settings](Configuration-reference#offline-home-page)

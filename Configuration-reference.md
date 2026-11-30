@@ -145,13 +145,40 @@ For sites with a CDN or proxy in front. Everything here is off by default. See [
 
 | Setting | Default | Key | Range |
 |---|---|---|---|
+| Prioritise popular posts when Ace Popular Posts is active | off | `warm_popular_posts` | Ace Popular Posts can supply eligible public URLs for up to a quarter of the batch, capped at ten. Other slots follow the usual list. |
 | Keep pages warm | off | `warm_enabled` | Requires the page cache to be enabled |
 | Pages checked per run | 40 | `warm_batch` | 1 to 200 |
 | Minutes between runs | 10 | `warm_interval` | 5 to 1440 |
 | Stand down above this load average | 4.0 | `warm_max_load` | 0 to 256. Use 0 to disable the load check. |
 | Most pages in the list | 500 | `warm_max_urls` | 1 to 5000 |
 
+![Cache warming controls and the optional popularity setting](img/settings/settings-warmer.png)
+
 See [Purging and refresh](Purging-and-refresh#warming) for the order of the pages and the controls available from WP-CLI.
+
+### Critical CSS
+
+Critical CSS is off by default (`enable_critical_css`). It only applies to a public guest page that ARC can store in the full page cache. The theme must have a matching build for the exact HTML and one local stylesheet whose filename contains its SHA-256 digest. A normal page-cache hit serves the stored page directly.
+
+In the theme build environment, run the builder from the matching ARC source release with two to six viewport sizes. For example, replace `SHA256` here with the real digest:
+
+```bash
+node bin/build-critical-css.cjs page.html main.SHA256.css theme/arc-critical-css 390x844 1365x768
+```
+
+For a CI report, append `--report > critical-css-report.json`. The JSON gives the CSS byte counts, first-screen pixel check and first contentful paint for the ordinary page and critical-only preview at each viewport. Timings are single, unthrottled local samples in milliseconds and can be `null` when unavailable. No visitor data is collected.
+
+The builder checks that the first screen matches the full stylesheet at each size. The browser loads the complete stylesheet for the rest of the page. Unmatched pages, unmeasured viewport sizes and browsers that block the loader use the ordinary link. Keep the old CSS files until cached HTML referring to them has expired or been purged. Rebuild when the HTML, stylesheet or measured viewports change.
+
+![Critical CSS controls on the Caching tab](img/settings/settings-critical-css.png)
+
+### Offline home page
+
+Enable **Offline home page** (`enable_service_worker`) to show a public message when a returning signed-out visitor cannot reach the home page. The browser needs an earlier online HTTPS visit and cookie-store support. ARC stores its offline screen and icon. Articles, account pages, baskets and form submissions continue to use the network.
+
+Set the text in **Public offline message** (`offline_message`). An existing app manifest or overlapping service worker takes priority. A custom app can claim the scope with `aceredis_offline_provider_active`. On multisite, enter the participating site IDs in `offline_blog_ids`. The root site of a path-based network is excluded so child sites can manage their own scopes.
+
+![Offline home page controls on the Caching tab](img/settings/settings-offline.png)
 
 ### Browser resource hints
 

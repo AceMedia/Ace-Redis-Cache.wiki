@@ -91,6 +91,12 @@ sub vcl_backend_response {
 
 Varnish stores the response headers along with the page. An `X-AceRedisCache: MISS` seen through Varnish may be a week old: it is the header from the request that filled Varnish, replayed. To see what the origin is doing, ask for a URL Varnish has not stored, or send the request to the web server directly.
 
+### Public text fragments
+
+From 0.12.0, Varnish can refresh a short public value, such as opening hours, while keeping the surrounding page cached. Register a slug, a plain-text callback and a lifetime up to 3,600 seconds with `aceredis_public_fragments`. Print the result with `PublicFragments::render()` from the `AceMedia\RedisCache` namespace. Visitors who reach the origin directly receive the text inline.
+
+Configure Varnish and the origin with the same dedicated secret in `ACEREDIS_PUBLIC_ESI_TOKEN`. The release example sets out the canonical backend, trusted requests, and how to invalidate a changed fragment through the purge bridge. Keep the callback independent of the visitor. [Integration example](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.12.0/examples/public-fragments.md)
+
 ## CDNs
 
 Two layers work when they agree on what has changed. The plugin gives a CDN three things: headers it can cache by, tags it can be purged by, and a hook that fires when something changes. For Cloudflare it can also do the purging itself.

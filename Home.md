@@ -10,7 +10,7 @@ Welcome to the Ace-Redis-Cache wiki!
 
 ---
 
-I wrote Ace Redis Cache for the sites I run, and I maintain it myself. I recommend Redis for both the page cache and the object cache. It keeps cached entries available across PHP restarts and lets multiple web servers share them.
+I wrote Ace Redis Cache for the sites I run. I recommend Redis for both the page cache and the object cache. It keeps cached entries available across PHP restarts and lets multiple web servers share them.
 
 ## One plugin, two caches, three ways a page comes back
 
