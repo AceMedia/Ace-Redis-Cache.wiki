@@ -122,15 +122,15 @@ redis-cli -h 127.0.0.1 -p 6379 ping
 Class "Redis" not found
 ```
 
-The cache was enabled on a server without the PHP Redis extension. Install the extension and restart PHP.
+This was a fault in versions before 0.10.3, on servers without the PHP Redis extension. Update the plugin. From 0.10.3 a missing extension means every request is served uncached, with a notice in wp-admin, and no error.
 
-If you cannot reach wp-admin, turn the cache off from outside:
+If you cannot reach wp-admin to update:
 
 1. Delete `wp-content/object-cache.php` and `wp-content/advanced-cache.php`.
 2. Set `WP_CACHE` to `false` in `wp-config.php`.
-3. Rename the plugin's folder to deactivate it.
+3. Replace the plugin's folder with the current version.
 
-Then install the extension, restore the folder name and set up again.
+Then install the extension, so the plugin has something to cache with, and set up again.
 
 ---
 

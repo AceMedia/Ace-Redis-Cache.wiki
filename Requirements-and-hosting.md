@@ -40,7 +40,7 @@ Then restart PHP-FPM or your web server. Check both the web and command line PHP
 php -m | grep -i redis
 ```
 
-Install the extension **before** you enable the cache. The plugin shows a notice in wp-admin while it is missing.
+The plugin shows a notice in wp-admin while the extension is missing. Without it nothing is cached: every request is served uncached, exactly as when no Redis server answers.
 
 ## Where Redis can run
 

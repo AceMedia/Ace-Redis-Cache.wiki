@@ -21,7 +21,7 @@ php -m | grep -i redis
 redis-cli -h 127.0.0.1 -p 6379 ping
 ```
 
-The first should print `redis`, the second `PONG`. Install the extension before you enable the cache.
+The first should print `redis`, the second `PONG`. Without the extension the plugin loads but caches nothing.
 
 ## 1. Install the plugin
 
