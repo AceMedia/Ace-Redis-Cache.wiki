@@ -1,23 +1,42 @@
 Welcome to the Ace-Redis-Cache wiki!
 
+<div align="center">
+
 # Ace Redis Cache
 
-**Ace Redis Cache** is a page cache and object cache for WordPress, backed by Redis or Valkey.
+### WordPress, answered from memory.
 
-I wrote it for the sites I run and I maintain it myself. This wiki is the manual: what each part does, how to set it up, and what to check when a page will not cache.
+A free Redis page cache and object cache for WordPress.<br>
+No paid tier, no upsell. It is my way of giving back.
 
-It provides:
+**[Install](Installation)** · **[Configure](Configuration-reference)** · **[Troubleshoot](Troubleshooting)** · **[FAQ](FAQ)**
 
-- A page cache for guest traffic, served before WordPress boots when you switch that on
-- An object cache drop-in that keeps WordPress's object cache and transients in Redis
-- Live blocks inside cached pages, with an optional short microcache
-- A block cache for expensive blocks such as query loops and product grids
-- An optional page cache for signed-in visitors, with the toolbar and nonces swapped per visitor
-- Background refresh when content changes, so visitors keep getting a stored page while a new one is rendered
-- Purges mirrored to a Varnish in front of the site
-- WooCommerce guards: basket, checkout and account are never cached
-- Multisite support with network-level settings
-- No telemetry
+</div>
+
+---
+
+I wrote Ace Redis Cache for the sites I run, and I maintain it myself. This wiki is the manual: what each part does, how to set it up, and what to check when a page will not cache.
+
+## One plugin, two caches, three ways a page comes back
+
+| | What the visitor gets | What it costs you |
+|---|---|---|
+| **Hit** | The stored page, straight from Redis | Almost nothing. With early serve on, WordPress never boots. |
+| **Stale** | The stored page, at once, while a new copy is built behind the scenes | One background render, however many visitors arrive |
+| **Miss** | A freshly rendered page, which is then stored | One full render, helped by the object cache |
+
+Read more: [Page cache](Page-cache) and [Object cache](Object-cache).
+
+## Where it parts company with other page caches
+
+| | |
+|---|---|
+| **[Signed-in visitors get cached pages too](Logged-in-page-cache)** | Each visitor group shares its own stored copy, with the toolbar rendered fresh and every nonce replaced for the person viewing |
+| **[Stale pages are served while they refresh](Purging-and-refresh)** | An edit refreshes pages rather than wiping them, so nobody queues behind a rebuild |
+| **[Drop-ins that step aside](Drop-ins)** | If Redis cannot be reached, the page renders normally. A cache fault should never become a white screen. |
+| **[At home on managed Redis](Requirements-and-hosting)** | TLS, Valkey, and cluster-mode services such as ElastiCache Serverless |
+
+Also in the box: [live blocks](Page-cache#live-blocks), a [block cache](Block-cache), [WooCommerce](WooCommerce) guards, [Varnish](Varnish-and-CDNs) support, [multisite](Multisite), [WP-CLI](WP-CLI) commands and no telemetry. Optional layers stay off until you enable them.
 
 ---
 
@@ -67,7 +86,7 @@ Some things people run into are how the plugin is meant to behave, not faults.
 
 ---
 
-## Tested at scale
+## Shaped by very busy weekends
 
 In production for four years, across client sites that handle hundreds of millions of hits over single busy weekends. More on [Tested at scale](Tested-at-scale).
 
