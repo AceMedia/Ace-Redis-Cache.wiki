@@ -8,6 +8,102 @@ Run WP-CLI with a PHP that has the Redis extension. The command line PHP is ofte
 wp eval 'var_dump( extension_loaded( "redis" ) );'
 ```
 
+On multisite, add `--url=` for the site you mean.
+
+## Status
+
+```bash
+wp aceredis status
+```
+
+Says whether the cache is on, whether Redis answers, and the state of each drop-in. Add `--format=json` for scripts.
+
+It exits with an error when the cache is on but Redis is not answering, so it works as a health check in a deploy or a monitor:
+
+```bash
+wp aceredis status || echo "cache is on but Redis is not answering"
+```
+
+## Switching on and off
+
+```bash
+wp aceredis enable
+```
+
+```bash
+wp aceredis disable
+```
+
+`enable` tests the connection first, as the settings screen does, and refuses if Redis does not answer. `--skip-test` switches on without the test, for hosts where the command line cannot reach Redis but the web server can.
+
+## Flushing
+
+```bash
+wp aceredis flush
+```
+
+Flushes this site's cached data. With no option, everything. Choose parts with:
+
+| Option | Flushes |
+|---|---|
+| `--pages` | Stored pages |
+| `--objects` | The object cache |
+| `--blocks` | The block cache |
+
+```bash
+wp aceredis flush --pages --blocks
+```
+
+Another site's keys on the same Redis are never touched.
+
+## Purging pages
+
+```bash
+wp aceredis purge https://example.com/pricing/ https://example.com/contact/
+```
+
+Deletes the stored copies of one or more pages. The next visitor to each gets a fresh render.
+
+## Refreshing pages
+
+```bash
+wp aceredis warm https://example.com/news/
+```
+
+Refreshes pages in place: the stored copy is kept and served until the new one is ready. With no URL, the home page. `--mark-only` marks the pages stale without rendering them now, so they refresh when next visited.
+
+Use `warm` when content changed and `purge` when a page must not be shown again. See [Purging and refresh](Purging-and-refresh).
+
+## Drop-ins
+
+```bash
+wp aceredis dropin status
+```
+
+```bash
+wp aceredis dropin install all
+```
+
+```bash
+wp aceredis dropin remove advanced
+```
+
+`install` and `remove` take `object`, `advanced` or `all`. Only the plugin's own drop-ins are managed: a drop-in that belongs to something else is never touched. This is the command to run after a deploy that rebuilds `wp-content`. See [Drop-ins](Drop-ins).
+
+## Settings
+
+```bash
+wp aceredis settings export settings.json
+```
+
+```bash
+wp aceredis settings import settings.json --dry-run
+```
+
+`export` writes the settings as JSON, to a file or to the terminal. The Redis password is left out unless you add `--with-password`.
+
+`import` reads a file back. Only settings this version knows are imported, a file without a password keeps the one the site already has, and an import that would switch the cache on or point it at another Redis tests the connection first. `--dry-run` shows what would change.
+
 ## Block cache
 
 ### Stats
@@ -57,32 +153,18 @@ Sets the named options to not autoload. They still exist and are still read when
 
 Only do this for options you recognise. An option that is read on every page is better left autoloaded.
 
-## Doing other things from the command line
+## The object cache
 
-There are no dedicated commands for these yet, but the functions are available through `wp eval`.
-
-Mark every page stale and let the refresher rebuild them:
-
-```bash
-wp eval 'var_dump( aceredis_soft_purge_page_cache( true ) );'
-```
-
-Refresh known pages:
-
-```bash
-wp eval 'var_dump( aceredis_refresh_urls( array( home_url( "/" ) ) ) );'
-```
-
-Purge one URL:
-
-```bash
-wp eval 'do_action( "aceredis_cache_purge_url", home_url( "/pricing/" ) );'
-```
-
-Flush the object cache, using WordPress's own command:
+Flush only the object cache with `wp aceredis flush --objects`, or WordPress's own command:
 
 ```bash
 wp cache flush
+```
+
+To mark every page stale and let the refresher rebuild them, for example after a deploy:
+
+```bash
+wp eval 'var_dump( aceredis_soft_purge_page_cache( true ) );'
 ```
 
 ## Cron

@@ -20,7 +20,17 @@ Not everything. The drop-in persists the groups that are the same for every visi
 
 Other groups stay in memory for the request, as they would without the drop-in. Sessions, notices and counts are never stored.
 
-A plugin can add its own group to the persistent list with the `aceredis_oc_persistent_groups` filter. The filter runs as WordPress starts its object cache, before ordinary plugins load, so the `add_filter()` call has to be in a must-use plugin.
+A plugin or must-use plugin can keep its own group in Redis:
+
+```php
+if ( function_exists( 'aceredis_add_persistent_groups' ) ) {
+	aceredis_add_persistent_groups( array( 'my_group' ) );
+}
+```
+
+`aceredis_add_write_through_groups()` does the same for groups whose writes must reach Redis from signed-in and editing requests too. Both functions exist only while this plugin's `object-cache.php` is the object cache, so keep the `function_exists()` check.
+
+Before 0.10.5 the only way was the `aceredis_oc_persistent_groups` filter, which runs before ordinary plugins load and so had to be added from a must-use plugin. It still works.
 
 ## Who reads and who writes
 
@@ -85,6 +95,10 @@ define( 'ACEREDIS_OC_BYPASS', true );
 For a single request, add `?aceredis_oc_bypass=1` to the URL.
 
 To switch off the page cache as well, use `ACEREDIS_DISABLED`. See [Drop-ins](Drop-ins#the-emergency-off-switch).
+
+## Passwords and error logs
+
+On PHP 8.2 and later the Redis password is kept out of error stack traces, so a connection failure in a log does not disclose it.
 
 ## Diagnostics
 

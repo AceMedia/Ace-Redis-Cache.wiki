@@ -91,6 +91,8 @@ Use these when pages are stored somewhere other than the object cache, for examp
 | `aceredis_soft_purge_page_cache( $force = false )` | Marks every page stale. Returns `false` when not possible. |
 | `aceredis_admin_cache_remember( $key, $compute, $tags, $ttl )` | Caches a wp-admin read |
 | `aceredis_admin_cache_bump( $tag )` | Drops wp-admin cache entries that depend on a tag |
+| `aceredis_add_persistent_groups( array $groups )` | Keeps your own object cache groups in Redis. Exists only while the plugin's `object-cache.php` is active. |
+| `aceredis_add_write_through_groups( array $groups )` | The same, for groups whose writes must reach Redis from signed-in and editing requests too |
 | `aceredis_cache()` | The plugin instance |
 
 Call them only after checking they exist, so your code works with the plugin off:

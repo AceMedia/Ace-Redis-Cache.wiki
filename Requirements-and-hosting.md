@@ -4,7 +4,7 @@
 
 | Need | Detail |
 |---|---|
-| PHP | 7.4 or later. Compatibility is checked up to PHP 8.6. |
+| PHP | 7.4 is the oldest version supported. The newest, PHP 8.6, is supported too. See [PHP versions](#php-versions). |
 | WordPress | 5.0 or later. See the table below for what each version unlocks. |
 | PHP Redis extension | `phpredis`, also packaged as `php-redis` or `ext-redis`. |
 | A Redis or Valkey server | One your web server can reach. |
@@ -15,6 +15,26 @@ Optional:
 - **Brotli or zlib** in PHP, to compress stored pages.
 - **PHP-FPM and curl**, for the background render of live blocks (see [Page cache](Page-cache#live-blocks)).
 - **WP-Cron or a system cron** that runs reliably. Background refresh after an edit runs from cron.
+
+## PHP versions
+
+| | Version | Notes |
+|---|---|---|
+| Oldest supported | PHP 7.4 | The code is written to run on 7.4, and each release is held to that. |
+| Newest supported | PHP 8.6 | The current release. The plugin has had dedicated work for it: see below. |
+| Recommended | A PHP 8 release that still receives security fixes | Older versions run the plugin, but PHP itself is no longer patched |
+
+Everything in between is supported.
+
+Work done for the newest PHP, release by release:
+
+| Version | What changed |
+|---|---|
+| 0.9.9 | Compatibility checks for PHP 8.6. A stored value that cannot be read, or whose class is no longer there, becomes a cache miss, not an error. |
+| 0.9.10 | Writes of managed Apache rules are checked from start to finish, and a failed write is reported separately from a saved setting |
+| 0.9.11 | Time budgets for cache clears and warming hold steady when the system clock changes |
+
+The command line PHP is often a different version from the one your web server runs. Check both have the Redis extension. See [WP-CLI](WP-CLI).
 
 ## WordPress versions
 

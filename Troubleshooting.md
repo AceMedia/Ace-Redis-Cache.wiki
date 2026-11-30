@@ -8,6 +8,14 @@ curl -sI https://example.com/ | grep -i x-ace
 
 Run it signed out, with no cookies, against a plain URL with no query string.
 
+For the state of the whole cache in one go:
+
+```bash
+wp aceredis status
+```
+
+**Tools > Site Health** runs the same checks from wp-admin: the Redis connection, the drop-ins and `WP_CACHE`, OPcache, and any invalidation still waiting after an outage.
+
 ---
 
 ## A page never shows HIT

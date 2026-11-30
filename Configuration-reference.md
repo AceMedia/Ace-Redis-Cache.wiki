@@ -156,6 +156,28 @@ Nothing to set here. The tab has:
 - **Connection Test**: connects, writes a value and reads it back.
 - **System Diagnostics**: PHP, the Redis extension, the server's version and memory, the state of each drop-in and of `WP_CACHE`, and suggestions.
 - **Performance Metrics**: hit and miss counts and key counts.
+- **Export settings** and **Import settings**: see below.
+
+## Copying settings to another site
+
+On the Diagnostics tab, **Export settings** downloads a JSON file and **Import settings** reads one back. `wp aceredis settings export` and `import` do the same from the command line.
+
+- The Redis password is left out of the file unless you tick the box. A file without one keeps the password the site already has.
+- Only settings this version knows are imported.
+- An import that would switch the cache on, or point it at another Redis, tests the connection first.
+
+## Site Health
+
+The plugin reports to **Tools > Site Health**.
+
+| Test | Checks |
+|---|---|
+| Redis connection | Whether Redis answers |
+| Cache drop-ins | Whether the drop-ins are installed and current, and `WP_CACHE` is set |
+| OPcache | Whether it is on and has room |
+| Missed cache invalidations | Whether an invalidation is still waiting for Redis after an outage |
+
+The **Info** tab has an Ace Redis Cache section listing the settings, without the password. It is the easiest thing to copy into a bug report.
 
 ## Cache actions
 

@@ -28,6 +28,14 @@ php -v
 php --ri redis | head -5
 ```
 
+**The plugin's own report**
+
+```bash
+wp aceredis status
+```
+
+Or copy the Ace Redis Cache section from **Tools > Site Health > Info**. It lists the settings without the password.
+
 **Where Redis runs.** Same machine, another server or a managed service. Redis or Valkey, and its version. Whether it uses TLS, and whether it is a cluster-mode endpoint.
 
 **What is in front of WordPress.** Varnish, a CDN, a load balancer, or nothing.

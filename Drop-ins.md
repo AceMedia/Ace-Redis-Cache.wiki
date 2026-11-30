@@ -39,7 +39,13 @@ The **Caching** tab shows each drop-in's state:
 | Active and outdated | Loaded, but older than the plugin's copy. Press **Update Drop-in**. |
 | Foreign drop-in detected | The file belongs to something else. The plugin will not overwrite it. |
 
-From a shell, compare the two copies:
+From WP-CLI:
+
+```bash
+wp aceredis dropin status
+```
+
+Or compare the two copies by hand:
 
 ```bash
 cmp wp-content/object-cache.php wp-content/plugins/ace-redis-cache/assets/dropins/object-cache.php
@@ -57,7 +63,13 @@ The first time an administrator loads a wp-admin page after an update, the plugi
 
 ## Deploys that rebuild wp-content
 
-If each deploy builds a fresh `wp-content`, the drop-ins must be part of the deploy. Either commit them to the site repository and update them whenever you update the plugin, or copy them from the plugin as a deploy step:
+If each deploy builds a fresh `wp-content`, the drop-ins must be part of the deploy. The simplest way is one command after the release is in place:
+
+```bash
+wp aceredis dropin install all
+```
+
+Or commit them to the site repository and update them whenever you update the plugin, or copy them from the plugin as a deploy step:
 
 ```bash
 cp wp-content/plugins/ace-redis-cache/assets/dropins/object-cache.php wp-content/object-cache.php

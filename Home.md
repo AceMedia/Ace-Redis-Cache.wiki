@@ -36,7 +36,7 @@ Read more: [Page cache](Page-cache) and [Object cache](Object-cache).
 | **[Drop-ins that step aside](Drop-ins)** | If Redis cannot be reached, the page renders normally. A cache fault should never become a white screen. |
 | **[At home on managed Redis](Requirements-and-hosting)** | TLS, Valkey, and cluster-mode services such as ElastiCache Serverless |
 
-Also in the box: [live blocks](Page-cache#live-blocks), a [block cache](Block-cache), [WooCommerce](WooCommerce) guards, [Varnish](Varnish-and-CDNs) support, [multisite](Multisite), [WP-CLI](WP-CLI) commands and no telemetry. Optional layers stay off until you enable them.
+Also in the box: [live blocks](Page-cache#live-blocks), a [block cache](Block-cache), [WooCommerce](WooCommerce) guards, [Varnish](Varnish-and-CDNs) support, [multisite](Multisite), [WP-CLI](WP-CLI) commands, Site Health tests and no telemetry. Optional layers stay off until you enable them.
 
 ---
 

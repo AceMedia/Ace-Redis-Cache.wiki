@@ -44,6 +44,14 @@ A fresh install starts with caching off, on purpose. Connect it to Redis, tick *
 
 No. The plugin installs and updates them when you save the settings. You only copy them yourself when your deploy rebuilds `wp-content` from version control. See [Drop-ins](Drop-ins).
 
+### Can I copy my settings to another site?
+
+Yes. Export them as a JSON file from the Diagnostics tab or with `wp aceredis settings export`, and import them on the other site. The Redis password is left out unless you ask for it. See [Configuration reference](Configuration-reference#copying-settings-to-another-site).
+
+### Does it report to Site Health?
+
+Yes. Tools > Site Health has four tests, and the Info tab lists the plugin's settings without the password. See [Configuration reference](Configuration-reference#site-health).
+
 ### Can I use just the page cache, or just the object cache?
 
 Yes. Each has its own switch.
@@ -51,6 +59,10 @@ Yes. Each has its own switch.
 ### Can I use it with another caching plugin?
 
 Run one page cache and one object cache per site. Two page caches store each other's output, and two plugins cannot both own `object-cache.php`. Ace Redis Cache will not overwrite a drop-in that belongs to something else, so turn the other off first.
+
+### Which PHP versions are supported?
+
+PHP 7.4 is the oldest. The newest release, PHP 8.6, is supported too, and so is everything in between. See [Requirements and hosting](Requirements-and-hosting#php-versions).
 
 ### Which WordPress version do I need?
 
@@ -150,7 +162,7 @@ Define `DONOTCACHEPAGE` while rendering it, or add its path with the `aceredis_c
 
 ### Why does my cached value disappear?
 
-The object cache refuses values over 64 KB, only stores certain groups in Redis, and caps every lifetime at a day by default. See [Object cache](Object-cache#limits).
+The object cache refuses values over 64 KB, only stores certain groups in Redis, and caps every lifetime at a day by default. To keep a group of your own in Redis, call `aceredis_add_persistent_groups()`. See [Object cache](Object-cache#limits).
 
 ### Were the names different before?
 

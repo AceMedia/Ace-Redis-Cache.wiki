@@ -112,7 +112,13 @@ If it stays on `MISS`, go to [Troubleshooting](Troubleshooting#a-page-never-show
 
 ## Deploying from version control
 
-If your `wp-content` is built from a repository on each deploy, the drop-ins the plugin wrote will not be in the new release. Copy both as a deploy step:
+If your `wp-content` is built from a repository on each deploy, the drop-ins the plugin wrote will not be in the new release. Install them as a deploy step:
+
+```bash
+wp aceredis dropin install all
+```
+
+Or copy both files:
 
 ```bash
 cp wp-content/plugins/ace-redis-cache/assets/dropins/object-cache.php wp-content/object-cache.php
