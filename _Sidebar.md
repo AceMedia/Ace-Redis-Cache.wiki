@@ -1,3 +1,5 @@
+[![Ace Redis Cache](img/brand/arc-lockup-dark.png)](Home)
+
 **Setting up**
 
 - [Home](Home)

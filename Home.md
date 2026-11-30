@@ -1,13 +1,8 @@
 Welcome to the Ace-Redis-Cache wiki!
 
+[![Ace Redis Cache: WordPress, answered from memory. A free Redis page cache and object cache for WordPress.](img/brand/arc-banner-dark.png)](https://arc.acemedia.ninja/)
+
 <div align="center">
-
-# Ace Redis Cache
-
-### WordPress, answered from memory.
-
-A free Redis page cache and object cache for WordPress.<br>
-No paid tier, no upsell. It is my way of giving back.
 
 **[Install](Installation)** · **[Configure](Configuration-reference)** · **[Troubleshoot](Troubleshooting)** · **[FAQ](FAQ)** · **[Website](https://arc.acemedia.ninja/)**
 
