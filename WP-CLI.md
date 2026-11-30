@@ -241,3 +241,5 @@ wp aceredis navigation clear
 ```
 
 Training replaces the model on this site. Evaluation reports correct predictions, attempted predictions and total transitions. Compare correct with attempted for accuracy and attempted with total for coverage. Clear removes the model when you retire it. Refresh cached post HTML and any outer page cache after changing the setting or model. [Model requirements and browser exclusions](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.0/examples/navigation-predictions.md)
+
+The 0.13.1 source includes a disposable WordPress and Chromium benchmark for comparing predicted hits and misses against WordPress's normal conservative prefetch rule. Its results include navigation timing, document bytes and unused prefetches. Evaluate your own model with a separate time period of aggregate counts before comparing its performance. [Run the paired browser benchmark](https://github.com/AceMedia/Ace-Redis-Cache/tree/v0.13.1/tests/navigation-benchmark)

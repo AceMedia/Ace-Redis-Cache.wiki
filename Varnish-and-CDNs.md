@@ -95,7 +95,15 @@ Varnish stores the response headers along with the page. An `X-AceRedisCache: MI
 
 From 0.12.0, Varnish can refresh a short public value, such as opening hours, while keeping the surrounding page cached. Register a slug, a plain-text callback and a lifetime up to 3,600 seconds with `aceredis_public_fragments`. Print the result with `PublicFragments::render()` from the `AceMedia\RedisCache` namespace. Visitors who reach the origin directly receive the text inline.
 
-Configure Varnish and the origin with the same dedicated secret in `ACEREDIS_PUBLIC_ESI_TOKEN`. The release example sets out the canonical backend, trusted requests, and how to invalidate a changed fragment through the purge bridge. Keep the callback independent of the visitor. [Integration example](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.12.0/examples/public-fragments.md)
+Configure Varnish and the origin with the same dedicated secret in `ACEREDIS_PUBLIC_ESI_TOKEN`. The release example sets out the canonical backend, trusted requests, and how to invalidate a changed fragment through the purge bridge. Keep the callback independent of the visitor. [Integration example](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.1/examples/public-fragments.md)
+
+In 0.13.1, open **Settings → Ace Redis Cache → Caching → Varnish** and choose **Serve registered public text fragments through Varnish ESI**. Installations already running with a valid token keep their earlier behaviour until an explicit choice is saved. The checkbox alone cannot enable assembly without the token and proxy configuration.
+
+![ARC Varnish settings with the public edge fragments switch](img/settings/settings-public-esi.png)
+
+[Watch the switch being turned off and on](img/settings/public-esi-tour.gif)
+
+Clearing the checkbox retires shared fragment URLs at the origin. ARC also queues a site ban at the configured Varnish. Check that the proxy accepted it. If necessary, purge any outer cache with its own controls. An ordinary stored page may still contain earlier inline text until the page is refreshed. When you re-enable ESI, a cold response can show the inline value before Varnish receives a cacheable shell.
 
 ## CDNs
 
@@ -184,4 +192,4 @@ Tracking parameters such as `utm_source`, `gclid` and `fbclid` are dropped from 
 
 ### Use a dynamic WordPress block
 
-Add a `block` name to an explicitly registered fragment, for example `'block' => 'my-store/opening-hours'`. ARC checks that the dynamic block has no attributes, context or inner blocks and renders the registered public text. A single paragraph, span or div around that text keeps its wrapper. Other markup uses the ordinary block rendering. Direct visitors receive the inline public value. [Registration and Varnish configuration](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.0/examples/public-fragments.md)
+Add a `block` name to an explicitly registered fragment, for example `'block' => 'my-store/opening-hours'`. ARC checks that the dynamic block has no attributes, context or inner blocks and renders the registered public text. A single paragraph, span or div around that text keeps its wrapper. Other markup uses the ordinary block rendering. Direct visitors receive the inline public value. [Registration and Varnish configuration](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.1/examples/public-fragments.md)

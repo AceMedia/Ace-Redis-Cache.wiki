@@ -131,7 +131,7 @@ If the companion is installed but inactive, an administrator with the right perm
 
 ### Edge and proxy caches
 
-For sites with a CDN or proxy in front. Everything here is off by default. See [Varnish and CDNs](Varnish-and-CDNs).
+For sites with a CDN or proxy in front. See [Varnish and CDNs](Varnish-and-CDNs).
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -139,6 +139,7 @@ For sites with a CDN or proxy in front. Everything here is off by default. See [
 | Cache tag headers | off | Sends `Cache-Tag` and `Surrogate-Key` on every cached page, so an edge can be purged by tag |
 | Varnish mode | automatic | On, off or automatic. Key `varnish_mode`. |
 | Varnish servers | `127.0.0.1:6081` | Up to ten addresses. Key `varnish_servers`. Each has a Test, a Flush and its last purge result. |
+| Public edge fragments | Existing token-configured sites keep their opt-in | `enable_esi`. Serve only registered public text through a trusted Varnish. A valid origin token and matching VCL are required. |
 | Cloudflare | off | Purges Cloudflare when the plugin invalidates pages. Needs your zone ID and an API token. Keys `cloudflare_enabled`, `cloudflare_zone_id`, `cloudflare_api_token`. |
 
 ### Cache warming
