@@ -13,6 +13,7 @@ Settings are stored in one option, `aceredis_cache_settings`: a site option when
 | Setting | Default | Key | Notes |
 |---|---|---|---|
 | Enable Cache | off | `enabled` | The master switch. Nothing is cached while it is off. |
+| Back end | Redis | `backend` | Redis is recommended. Choose APCu only on a single-server site without Redis. |
 | Redis Host | `127.0.0.1` | `host` | Host name or IP address |
 | Redis Port | `6379` | `port` | |
 | Password | empty | `password` | The AUTH password |
@@ -21,6 +22,9 @@ Settings are stored in one option, `aceredis_cache_settings`: a site option when
 | Unix socket path | empty | | Connect by socket in place of host and port |
 | Database number | 0 | | Which Redis database this site uses |
 | Key prefix | empty | | Keeps the object caches of two installs on one database apart |
+| Redis Cluster nodes | empty | `cluster_nodes` | One seed per line. Uses database 0 and takes precedence over Sentinel. See [Redis Cluster](Requirements-and-hosting#redis-cluster). |
+| Local memory tier | off | `local_tier_enabled` | Keep autoloaded options briefly in the web server’s APCu when using Redis. See [Object cache](Object-cache#local-memory-tier). |
+| Local tier lifetime (seconds) | 5 | `local_tier_ttl` | 1 to 30 seconds. Changes from another server or WP-CLI can take up to this long to appear. |
 | Sentinel addresses | empty | `sentinel_hosts` | One `host:port` per line, up to ten. Port 26379 if none given. |
 | Sentinel service name | empty | `sentinel_service` | With both Sentinel fields set, the host and port are not used. See [Requirements and hosting](Requirements-and-hosting#redis-sentinel). |
 
@@ -127,6 +131,18 @@ For sites with a CDN or proxy in front. Everything here is off by default. See [
 | Varnish servers | `127.0.0.1:6081` | Up to ten addresses. Key `varnish_servers`. Each has a Test, a Flush and its last purge result. |
 | Cloudflare | off | Purges Cloudflare when the plugin invalidates pages. Needs your zone ID and an API token. Keys `cloudflare_enabled`, `cloudflare_zone_id`, `cloudflare_api_token`. |
 
+### Cache warming
+
+| Setting | Default | Key | Range |
+|---|---|---|---|
+| Keep pages warm | off | `warm_enabled` | Requires the page cache to be enabled |
+| Pages checked per run | 40 | `warm_batch` | 1 to 200 |
+| Minutes between runs | 10 | `warm_interval` | 5 to 1440 |
+| Stand down above this load average | 4.0 | `warm_max_load` | 0 to 256. Use 0 to disable the load check. |
+| Most pages in the list | 500 | `warm_max_urls` | 1 to 5000 |
+
+See [Purging and refresh](Purging-and-refresh#warming) for the order of the pages and the controls available from WP-CLI.
+
 ## Exclusions
 
 One pattern per line. `*` and `?` are wildcards.
@@ -196,7 +212,7 @@ The plugin reports to **Tools > Site Health**.
 
 | Test | Checks |
 |---|---|
-| Redis connection | Whether Redis answers |
+| Cache connection | Whether Redis answers, including every primary in a cluster. On the single-server APCu back end, it checks APCu and the state folder. |
 | Cache drop-ins | Whether the drop-ins are installed and current, and `WP_CACHE` is set |
 | OPcache | Whether it is on and has room |
 | Missed cache invalidations | Whether an invalidation is still waiting for Redis after an outage |
@@ -217,7 +233,7 @@ Even then, each request must come from a user with permission to manage the cach
 
 ## Cache actions
 
-In the sidebar of the settings screen, and in the admin toolbar: **Clear All Cache**. See [Purging and refresh](Purging-and-refresh#clearing-everything).
+The sidebar shows the installed version and a **Test Connection** shortcut. **Clear Block Cache** appears when the block cache is available and **Refresh OPcache** appears when OPcache Helpers are enabled. Each shortcut opens the relevant tab and runs the action. **Clear All Cache** is also available in the admin toolbar. See [Purging and refresh](Purging-and-refresh#clearing-everything).
 
 ## The REST API
 

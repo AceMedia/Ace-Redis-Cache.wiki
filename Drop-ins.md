@@ -7,7 +7,7 @@ A drop-in is a file WordPress loads from `wp-content` before any plugin. Ace Red
 | `wp-content/object-cache.php` | On every request, as WordPress starts | Replaces WordPress's in-memory object cache with one backed by Redis |
 | `wp-content/advanced-cache.php` | On every request, only when `WP_CACHE` is `true` | Looks for a stored copy of the page and, with early serve on, answers with it before WordPress loads |
 
-The originals live in the plugin at `assets/dropins/`. The copies in `wp-content` are what WordPress runs.
+The originals live in the plugin at `assets/dropins/`. The copies in `wp-content` are what WordPress runs. Both files changed in 0.11.0. Update the pair together if you keep them in version control.
 
 ## Who writes them
 

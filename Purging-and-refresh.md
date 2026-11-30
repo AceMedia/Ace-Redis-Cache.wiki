@@ -110,6 +110,10 @@ On a busy site, prefer a soft purge. A full clear means every next request is a 
 
 After pages are purged the plugin can render them again before a visitor arrives. Warm requests go to your own site's public URLs and carry an `X-AceRedis-Prime` header so they are rendered fresh and stored.
 
+The optional warmer checks for missing desktop page entries and passes their URLs to the background refresher. Enable **Caching > Cache warming > Keep pages warm** to schedule it. With the defaults it checks 40 URLs every ten minutes, working through the home page, archives, terms and the newest posts. The cursor carries on from the previous batch. A load average above 4 pauses the check.
+
+Use `aceredis_warm_urls` to change the list and `aceredis_warm_paused` to pause scheduled or manual checks. The [settings reference](Configuration-reference#cache-warming) lists the limits. To check the cursor or run a batch now, see [WP-CLI](WP-CLI#cache-warmer).
+
 On WooCommerce sites the best-selling products (20 by default) are warmed after a clear.
 
 Filters for tuning the refresher: `aceredis_prime_parallel`, `aceredis_prime_timeout`, `aceredis_prime_time_budget` and `aceredis_prime_continue_delay`.

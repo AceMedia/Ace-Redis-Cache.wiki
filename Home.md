@@ -10,7 +10,7 @@ Welcome to the Ace-Redis-Cache wiki!
 
 ---
 
-I wrote Ace Redis Cache for the sites I run, and I maintain it myself. This wiki is the manual: what each part does, how to set it up, and what to check when a page will not cache.
+I wrote Ace Redis Cache for the sites I run, and I maintain it myself. I recommend Redis for both the page cache and the object cache. It keeps cached entries available across PHP restarts and lets multiple web servers share them.
 
 ## One plugin, two caches, three ways a page comes back
 
@@ -29,7 +29,9 @@ Read more: [Page cache](Page-cache) and [Object cache](Object-cache).
 | **[Signed-in visitors get cached pages too](Logged-in-page-cache)** | Each visitor group shares its own stored copy, with the toolbar rendered fresh and every security token replaced for the person viewing |
 | **[Stale pages are served while they refresh](Purging-and-refresh)** | An edit refreshes pages rather than wiping them, so nobody queues behind a rebuild |
 | **[Drop-ins that step aside](Drop-ins)** | If Redis cannot be reached, the page renders normally. A cache fault should never become a white screen. |
-| **[At home on managed Redis](Requirements-and-hosting)** | TLS, Valkey, Redis Sentinel, and managed cluster-mode services such as ElastiCache Serverless |
+| **[Redis connections](Requirements-and-hosting)** | Use a single Redis or Valkey server, Redis Sentinel, Redis Cluster or a managed service such as ElastiCache Serverless |
+
+The optional [cache warmer](Purging-and-refresh#warming) checks the next batch of pages and queues any missing copies for the background refresher.
 
 Also in the box: [live blocks](Page-cache#live-blocks), a [block cache](Block-cache), [WooCommerce](WooCommerce) guards, [Varnish](Varnish-and-CDNs) support, [multisite](Multisite), [WP-CLI](WP-CLI) commands, Site Health tests and no telemetry. Optional layers stay off until you enable them.
 
@@ -39,8 +41,8 @@ Also in the box: [live blocks](Page-cache#live-blocks), a [block cache](Block-ca
 
 1. Install the PHP Redis extension and have a Redis or Valkey server your web server can reach.
 2. Install and activate the plugin.
-3. Open **Settings > Ace Redis Cache**, enter the connection details and test them on the **Diagnostics** tab.
-4. Tick **Enable Cache** and choose what to cache on the **Caching** tab.
+3. Open **Settings > Ace Redis Cache**, enter the Redis connection details and save.
+4. Tick **Enable Cache** and save to test the connection. Choose what to cache on the **Caching** tab.
 5. Add this to `wp-config.php`:
 
 ```php
@@ -59,7 +61,7 @@ The full walk-through is on [Installation](Installation).
 
 Some things people run into are how the plugin is meant to behave, not faults.
 
-- **You need a Redis server.** The plugin does not come with one. If your host has no Redis or Valkey, see [Requirements and hosting](Requirements-and-hosting).
+- **Redis is the default.** If your host has no Redis and your site runs on a single server, you can select APCu. Its cache starts empty when PHP restarts. See [Hosting without Redis](Requirements-and-hosting#hosting-without-redis).
 - **A fresh install caches nothing.** Caching is off until you tick Enable Cache.
 - **The page cache needs WordPress 6.9 or later.** On older versions pages render live and only the object and transient caches work.
 - **Signed-in visitors get live pages** unless you turn on the [logged-in page cache](Logged-in-page-cache).

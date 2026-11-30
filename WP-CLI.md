@@ -2,7 +2,7 @@
 
 The plugin adds its commands under `wp aceredis`.
 
-Run WP-CLI with a PHP that has the Redis extension. The command line PHP is often a different version from the one your web server uses:
+For the recommended Redis setup, run WP-CLI with a PHP that has the Redis extension. The command line PHP is often a different version from the one your web server uses:
 
 ```bash
 wp eval 'var_dump( extension_loaded( "redis" ) );'
@@ -17,6 +17,8 @@ wp aceredis status
 ```
 
 Says whether the cache is on, whether Redis answers, and the state of each drop-in. Add `--format=json` for scripts.
+
+Status also shows the selected back end, the local memory tier and the cache warmer. For Redis Cluster, check the Redis Cluster row for the primaries.
 
 With Sentinel in use it adds a Sentinel row: the service, the current primary and when that last changed. The JSON gains a `sentinel` object with `service`, `sentinels`, `primary`, `previous` and `since`.
 
@@ -75,6 +77,17 @@ wp aceredis warm https://example.com/news/
 Refreshes pages in place: the stored copy is kept and served until the new one is ready. With no URL, the home page. `--mark-only` marks the pages stale without rendering them now, so they refresh when next visited.
 
 Use `warm` when content changed and `purge` when a page must not be shown again. See [Purging and refresh](Purging-and-refresh).
+
+## Cache warmer
+
+```bash
+wp aceredis warm status --format=json
+wp aceredis warm run --limit=20
+```
+
+`status` reports the schedule, cursor and last batch. `run` checks the next batch even if scheduled warming is off. It still observes the pause filter and load limit. Missing pages go to the normal background refresher. Add `--now` to run a refresher batch immediately. Any pages it cannot finish stay queued.
+
+On the single-server APCu back end, command-line PHP cannot see pages held by the web server. A command-line or system cron pass can therefore queue pages already stored. The web request running WP-Cron can check them directly.
 
 ## Drop-ins
 

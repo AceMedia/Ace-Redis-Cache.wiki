@@ -2,6 +2,8 @@
 
 ## What you need
 
+Redis is the default back end and the one I recommend. The following requirements cover a Redis installation.
+
 | Need | Detail |
 |---|---|
 | PHP | 7.4 is the oldest version supported. The newest, PHP 8.6, is supported too. See [PHP versions](#php-versions). |
@@ -60,7 +62,7 @@ Then restart PHP-FPM or your web server. Check both the web and command line PHP
 php -m | grep -i redis
 ```
 
-The plugin shows a notice in wp-admin while the extension is missing. Without it nothing is cached: every request is served uncached, exactly as when no Redis server answers.
+With the Redis back end selected, a missing extension leaves the site serving uncached pages and raises a notice in wp-admin.
 
 ## Where Redis can run
 
@@ -77,7 +79,7 @@ maxmemory-policy allkeys-lru
 
 ### On another server
 
-Enter its host and port. Keep it on a private network and set a password. If the server uses access control lists, enter the user name too. Network latency is paid on every cache read, so keep it close to the web server.
+Enter its host and port. Keep it on a private network and set a password. If the server uses access control lists, enter the user name too. Network latency is paid on every cache read, so keep it close to the web server. If a remote read is expensive, the [local memory tier](Object-cache#local-memory-tier) can hold a short-lived copy of the autoloaded options.
 
 ### A managed service
 
@@ -125,7 +127,15 @@ Two limits:
 
 ### Redis Cluster
 
-The plugin works with managed services that present a cluster behind one address, because every command it sends names a single key. A self-managed cluster, where the client must follow redirects between nodes, is not supported yet.
+For a self-managed cluster, open **Connection > Redis Cluster nodes** and enter one or more seed addresses, one `host:port` per line. The plugin discovers the other nodes. Use database 0. Cluster nodes take precedence over both Sentinel and the single-server address. Leave the field empty for a managed service that gives you a single endpoint.
+
+For the early page cache, add the seed list shown on the settings screen to `wp-config.php`. For example:
+
+```php
+define( 'ACEREDIS_CLUSTER_NODES', '10.0.0.1:7000,10.0.0.2:7000' );
+```
+
+The plugin and both drop-ins use those seeds. Status and Site Health report each primary. If any primary stops answering, the plugin treats the cluster as unavailable and serves pages uncached.
 
 ### Sharing one Redis between sites
 
@@ -141,12 +151,15 @@ Cluster-mode servers only have database 0. There, rely on the per-site keys.
 
 ## Hosting without Redis
 
-Some shared hosting has no Redis and no way to add one. The plugin cannot cache anything there. Ask your host whether Redis or Valkey is available, or use a managed service the server is allowed to connect to.
+If your host has no Redis and your site runs on one web server, you can use the PHP APCu extension. Select **APCu** under **Connection > Back end**. The cache lives in that server's PHP memory and starts empty whenever PHP restarts. Set up Redis if several web servers need to share entries.
+
+Enable APCu in the PHP used by the web server. Give the web server and the user running WP-CLI write access to `wp-content/cache/aceredis/` so a command or system cron job can pass changes to the next web request. A Redis outage never switches the site to APCu automatically.
 
 ## What the plugin connects to
 
 - **Redis or Valkey**, at the address you configure, while caching is enabled.
 - **Varnish**, only if one is found on `127.0.0.1:6081` or you name one. See [Varnish and CDNs](Varnish-and-CDNs).
 - **Your own site**, when it warms or refreshes pages.
+- **Cloudflare**, if you enable the integration for your zone.
 
 Nothing is sent to me or to any service I run. There is no telemetry and no licence check.

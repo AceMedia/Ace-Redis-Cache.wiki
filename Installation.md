@@ -1,17 +1,17 @@
 # Installation
 
-Ace Redis Cache installs like any plugin. It does nothing until you connect it to Redis and switch it on, so you can install it on a live site and set it up at your own pace.
+Ace Redis Cache installs like any plugin. Caching starts switched off, so you can configure the connection before enabling it.
 
 The plugin:
 
 - starts with caching off on a fresh install;
 - writes its two drop-ins only when you turn on the cache they belong to;
 - never overwrites a drop-in it did not write;
-- sends nothing anywhere except the Redis server you give it.
+- connects to the Redis server you configure. Optional edge integrations are described in [Varnish and CDNs](Varnish-and-CDNs).
 
 ## Before you start
 
-You need the PHP Redis extension and a Redis or Valkey server. Check both first: [Requirements and hosting](Requirements-and-hosting).
+I recommend Redis. For this setup, check that the PHP Redis extension is installed and the web server can reach Redis or Valkey. [Requirements and hosting](Requirements-and-hosting).
 
 ```bash
 php -m | grep -i redis
@@ -21,7 +21,7 @@ php -m | grep -i redis
 redis-cli -h 127.0.0.1 -p 6379 ping
 ```
 
-The first should print `redis`, the second `PONG`. Without the extension the plugin loads but caches nothing.
+The first should print `redis`, the second `PONG`. If your single-server host has no Redis, see [Hosting without Redis](Requirements-and-hosting#hosting-without-redis) and choose APCu at step 2.
 
 ## 1. Install the plugin
 
@@ -54,15 +54,15 @@ On the **Connection** tab:
 
 [![The Connection tab of the settings screen](img/settings/settings-connection.png)](img/settings/settings-connection.png)
 
-Save, then open the **Diagnostics** tab and run the connection test. Fix the connection before going further: every other step depends on it.
+Save your Redis connection settings. For a cluster, enter your seeds under **Redis Cluster nodes** and follow the [Cluster instructions](Requirements-and-hosting#redis-cluster).
 
-[![The Diagnostics tab after a passed connection test](img/settings/settings-diagnostics.png)](img/settings/settings-diagnostics.png)
-
-The plugin holds you to that. Saving with the cache enabled, or with new connection details, tests the connection first. If the test fails, your previous settings are kept and the message says what failed.
+On a single server without Redis, choose **APCu** under **Back end**, save and continue to step 3. The Redis fields do not apply.
 
 ## 3. Switch it on
 
-Back on the **Connection** tab, tick **Enable Cache** and save.
+Back on the **Connection** tab, tick **Enable Cache** and save. The plugin tests the selected back end before enabling the cache. A failed test keeps your previous settings and reports what failed. Once enabled, choose **Test Connection** in the sidebar to run the test again on the Diagnostics tab.
+
+[![The Diagnostics tab after a passed connection test](img/settings/settings-diagnostics.png)](img/settings/settings-diagnostics.png)
 
 On the **Caching** tab choose what to cache:
 

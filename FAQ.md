@@ -8,7 +8,7 @@ It keeps finished pages and WordPress's object cache in Redis, so most requests 
 
 ### Do I need Redis?
 
-Yes. The plugin uses a Redis or Valkey server and PHP's Redis extension. It does not come with either. See [Requirements and hosting](Requirements-and-hosting).
+I recommend Redis. It is the default, survives PHP restarts and can be shared by several web servers. On a single-server site without Redis, you can select APCu on the Connection tab. Its cache empties when PHP restarts. See [Requirements and hosting](Requirements-and-hosting#hosting-without-redis).
 
 ### Does it work with Valkey?
 
@@ -24,7 +24,7 @@ Yes, from 0.10.8. Enter your sentinels and the service name on the Connection ta
 
 ### Does it work with Redis Cluster?
 
-With managed services that present a cluster behind one address, yes. A self-managed cluster, where the client must follow redirects between nodes, is not supported yet.
+Yes. For a self-managed cluster, enter one or more seed nodes on the Connection tab and use database 0. For a managed service with one endpoint, enter that endpoint as the Redis host. See [Redis Cluster](Requirements-and-hosting#redis-cluster).
 
 ### Does it cost anything?
 
@@ -32,7 +32,7 @@ No. It is GPLv2 or later. There is no premium version, no licence key and no fea
 
 ### Does it send data anywhere?
 
-Only to the Redis server you configure, to a Varnish you run, and to your own site when warming pages. There is no telemetry.
+It connects to the Redis server you configure and to your own site when warming pages. If you use the Varnish or Cloudflare integrations, it also sends the relevant purge requests there. There is no telemetry.
 
 ### Who makes it?
 
@@ -46,7 +46,7 @@ Yes. The caching behind it has been in production for four years, and it has ans
 
 ### I activated it and nothing is cached. Why?
 
-A fresh install starts with caching off, on purpose. Connect it to Redis, tick **Enable Cache**, choose the cache types and add `WP_CACHE` to `wp-config.php`. See [Installation](Installation).
+A fresh install starts with caching off, on purpose. Set up the back end on the Connection tab, tick **Enable Cache**, choose the cache types and add `WP_CACHE` to `wp-config.php`. See [Installation](Installation).
 
 ### Do I have to copy the drop-ins myself?
 
@@ -85,6 +85,10 @@ Page Cache, Object Cache and Transient Cache on, everything else at its default.
 ### Are logged-in users cached?
 
 Not by default. Signed-in visitors get live pages. You can turn on the [logged-in page cache](Logged-in-page-cache), which gives each group its own copy and swaps in each visitor's toolbar and security tokens.
+
+### Can it keep pages warm by itself?
+
+Yes. Switch on **Keep pages warm** under **Caching > Cache warming**. It checks a batch of URLs each run and queues missing pages for the background refresher. The warmer is off by default. See [Purging and refresh](Purging-and-refresh#warming).
 
 ### What happens when I publish or edit a post?
 

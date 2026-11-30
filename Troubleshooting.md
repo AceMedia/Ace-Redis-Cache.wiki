@@ -85,8 +85,8 @@ The drop-in reports why.
 
 | Value | Cause and fix |
 |---|---|
-| No `X-Ace-Early` header | The drop-in did not run or stood aside. Check `WP_CACHE` is `true`, `wp-content/advanced-cache.php` exists, the Redis extension is loaded, and you are sending no login or basket cookies. |
-| `MISS no-connection` | The drop-in cannot reach Redis. It reads only `wp-config.php`: set `ACEREDIS_HOST`, `ACEREDIS_PORT`, `ACEREDIS_PASSWORD`, or `ACEREDIS_PAGE_HOST` with `tls://` for a TLS server. |
+| No `X-Ace-Early` header | The drop-in did not run or stood aside. Check `WP_CACHE` is `true`, `wp-content/advanced-cache.php` exists, the PHP extension for the selected back end is loaded, and you are sending no login or basket cookies. |
+| `MISS no-connection` | The drop-in cannot reach Redis. It reads its Redis address from `wp-config.php`: set `ACEREDIS_HOST`, `ACEREDIS_PORT`, `ACEREDIS_PASSWORD`, or `ACEREDIS_PAGE_HOST` with `tls://` for a TLS server. |
 | `MISS no-tokens` | It connected to a Redis that holds nothing for this site. Almost always the wrong database: set `ACEREDIS_DB` to the one the plugin uses. Otherwise the wrong host, or no page has been rendered by WordPress since the cache was cleared. |
 | `MISS no-key` | No stored copy of this page yet. Check `X-AceRedisCache` for why WordPress is not storing it. |
 | `MISS dynamic` | The page has live blocks with no usable copy. Turn on Dynamic Microcache, or accept that this page is assembled by WordPress. |
@@ -96,7 +96,7 @@ The drop-in reports why.
 
 ## Cannot connect to Redis
 
-From 0.10.4 the cache cannot be switched on until Redis answers. Saving the settings with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If it fails, your previous settings stay and the message says what failed: extension missing, connection refused, authentication or timeout.
+When Redis is the selected back end, it must answer the connection test before caching can be switched on. Saving the settings with the cache enabled, or with a new host, port, password or TLS setting, tests the connection first. If it fails, your previous settings stay and the message says what failed: extension missing, connection refused, authentication or timeout.
 
 If wp-admin cannot reach Redis but the front end can, skip the test:
 
@@ -129,6 +129,8 @@ redis-cli -h 127.0.0.1 -p 6379 ping
 
 **Sentinel.** If the save fails because none of the sentinels named a primary for the service, check the service name matches the one the sentinels use, and that the web server can reach at least one sentinel on its port (26379 by default).
 
+**Redis Cluster.** Use database 0 and check every primary reported by Status or Site Health. A reachable seed alone is insufficient. If any primary is unavailable, requests bypass the cache until the cluster recovers. For the early page cache, copy the seed constant shown on the settings screen into `wp-config.php`.
+
 **Sockets.** If Redis only listens on a Unix socket, PHP's user must be able to read it. Set `ACEREDIS_SOCKET` to its path.
 
 ---
@@ -139,7 +141,7 @@ redis-cli -h 127.0.0.1 -p 6379 ping
 Class "Redis" not found
 ```
 
-This was a fault in versions before 0.10.3, on servers without the PHP Redis extension. Update the plugin. From 0.10.3 a missing extension means every request is served uncached, with a notice in wp-admin, and no error.
+This was a fault in versions before 0.10.3, on servers without the PHP Redis extension. Update the plugin. With the Redis back end selected, a missing extension now leaves the site serving uncached pages and displays a notice in wp-admin.
 
 If you cannot reach wp-admin to update:
 
@@ -168,7 +170,13 @@ Then find the cause with a clear head.
 
 ---
 
+## APCu empties after a PHP restart
+
+This is expected on a single-server site using the APCu back end. The next web requests repopulate the cache. Test APCu from the settings screen, since command-line PHP cannot inspect the web server's memory. If edits from WP-CLI or system cron fail to reach the next web request, check that both users can write to `wp-content/cache/aceredis/`.
+
 ## Changes do not appear
+
+If the Redis local memory tier is enabled, autoloaded options changed on another web server or from WP-CLI may retain their old values for the configured lifetime (five seconds by default).
 
 **You edited a post and the page is unchanged.** Recaching after an edit runs from cron. Check cron is running:
 

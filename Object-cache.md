@@ -32,6 +32,14 @@ if ( function_exists( 'aceredis_add_persistent_groups' ) ) {
 
 Before 0.10.5 the only way was the `aceredis_oc_persistent_groups` filter, which runs before ordinary plugins load and so had to be added from a must-use plugin. It still works.
 
+## Local memory tier
+
+With Redis on another server, each read of WordPress's autoloaded options makes a network round trip. **Connection > Local memory tier** keeps a copy in the web server's APCu for five seconds by default. This can also help when the autoloaded options are large. Leave it off for a typical local Redis setup, where the extra work can cost more than the read saves.
+
+The lifetime is adjustable from 1 to 30 seconds. A change from WP-CLI or another web server can take that long to appear. Redis remains the shared store. The tier is off by default and is skipped for CLI and cron requests.
+
+On a single-server site without Redis, the separate [APCu back end](Requirements-and-hosting#hosting-without-redis) keeps entries across web requests until PHP restarts. The Redis local tier does nothing in that configuration.
+
 ## Who reads and who writes
 
 This is the part that differs most from what you might expect of an object cache drop-in, and it is deliberate.

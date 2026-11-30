@@ -23,6 +23,8 @@ For worked examples of the hooks, see [Hook examples](Hook-examples).
 | `ACEREDIS_PASSWORD` | none | AUTH password |
 | `ACEREDIS_USERNAME` | none | User name, for a Redis that uses access control lists |
 | `ACEREDIS_PREFIX` | none | Object cache key prefix, to keep two installs on one database apart |
+| `ACEREDIS_CLUSTER_NODES` | none | Redis Cluster seed addresses, separated by commas. The plugin and both drop-ins discover the other nodes. Use database 0. |
+| `ACEREDIS_BACKEND` | `redis` | Selects the cache back end. A single-server site without Redis can use `apcu`. |
 | `ACEREDIS_SENTINELS` | none | Sentinel addresses, separated by commas or new lines. Wins over the setting. |
 | `ACEREDIS_SENTINEL_SERVICE` | none | The Sentinel service name. Wins over the setting. |
 | `ACEREDIS_SENTINEL_PASSWORD` | none | Password for the sentinels themselves, if they have one. There is no setting for it. |
@@ -36,7 +38,7 @@ For worked examples of the hooks, see [Hook examples](Hook-examples).
 | `ACEREDIS_MAX_RETRIES` | `2` | Attempts per operation inside the plugin |
 | `ACEREDIS_SKIP_CONNECTION_TEST` | off | `true` lets settings be saved with the cache on without testing the connection first. For hosts where wp-admin cannot reach Redis but the front end can. |
 
-A constant always wins over the matching setting. The page cache drop-in only ever reads constants, so when your connection is not the default the settings screen and Site Health print the lines it needs. `WP_REDIS_HOST`, `WP_REDIS_PORT` and `WP_REDIS_PASSWORD` are honoured as fallbacks for the first three.
+A constant always wins over the matching setting. The page cache drop-in reads its Redis connection details from constants, so when your connection is not the default the settings screen and Site Health print the lines it needs. `WP_REDIS_HOST`, `WP_REDIS_PORT` and `WP_REDIS_PASSWORD` are honoured as fallbacks for the first three.
 
 ### Page cache on a different Redis
 
@@ -85,6 +87,8 @@ Use these when pages are stored somewhere other than the object cache, for examp
 
 | Constant | Default | What it does |
 |---|---|---|
+| `ACEREDIS_LOCAL_TIER` | off | Enable the local memory tier in front of Redis. Requires APCu. |
+| `ACEREDIS_LOCAL_TIER_TTL` | 5 | Maximum age of a local copy, from 1 to 30 seconds. |
 | `ACEREDIS_OC_BYPASS` | off | Turns the object cache off. The emergency switch. |
 | `ACEREDIS_OC_MAX_TTL` | setting | Longest lifetime of any key, seconds. Wins over the setting. 0 for no cap. |
 | `ACEREDIS_OC_MEMBER_READ` | setting (on) | Signed-in front-end requests read the shared cache |
@@ -180,6 +184,8 @@ if ( function_exists( 'aceredis_refresh_urls' ) ) {
 
 | Filter | Default | Changes |
 |---|---|---|
+| `aceredis_warm_paused` | `false` | Return true to pause cache warmer checks. |
+| `aceredis_warm_urls` | computed | URLs considered by the cache warmer. The configured list cap still applies. |
 | `aceredis_recache_on_edit` | `true` | Whether edits recache pages at all |
 | `aceredis_recache_urls` | computed | URLs refreshed for an edited post |
 | `aceredis_recache_related_urls` | computed | Listing pages that show the post |
@@ -206,6 +212,7 @@ These run as WordPress starts its object cache. Add them from a must-use plugin.
 
 | Filter | Changes |
 |---|---|
+| `aceredis_local_tier_groups` | Additional object cache groups to keep briefly in APCu when the local tier is enabled. The default list is empty. |
 | `aceredis_oc_persistent_groups` | Groups stored in Redis |
 | `aceredis_oc_bypass_groups` | Groups never stored in Redis |
 | `aceredis_object_cache_bypass` | Whether this request skips Redis. Receives what kind of request it is. |
