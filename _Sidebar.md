@@ -11,6 +11,7 @@
 **The caches**
 
 - [Page cache](Page-cache)
+- [Measured image priority](Measured-image-priority)
 - [Object cache](Object-cache)
 - [Logged-in page cache](Logged-in-page-cache)
 - [Block cache](Block-cache)

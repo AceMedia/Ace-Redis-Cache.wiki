@@ -8,6 +8,16 @@ With an object cache in place WordPress also stores **transients** there, not in
 
 On the **Caching** tab, turn on **Object Cache** and **Transient Cache**. Transient Cache is the switch that installs the drop-in. See [Drop-ins](Drop-ins).
 
+## Bulk reads and background clean-up
+
+When WordPress calls `wp_cache_get_multiple()`, ARC checks its request cache and local tier before collecting outstanding keys for Redis. Standalone Redis and Sentinel primaries support this batching. Redis Cluster, the single-server APCu backend and large transient values use the existing single-key path.
+
+In a disposable WordPress category archive, 150 paired requests returned the same 50 posts and metadata. Redis reads fell from 115 to 17 per request. Median HTTP time went from 40.5 to 39.2 ms and p95 from 61.1 to 61.9 ms. Full-page cache hits bypass this object work. [Archive benchmark](https://github.com/AceMedia/Ace-Redis-Cache/issues/70)
+
+Register a group with `wp_cache_add_non_persistent_groups()` to keep it in the current request, including for forced reads. During a flush, a new cache generation takes over. Background clean-up keeps entries created in that generation while the scan is running.
+
+A separate experiment tried predicting which term objects an archive would need. The standard category archive already fetched its terms in two waves. Predictions also took two Redis calls, and fetching the wrong items on changing archives wasted data. The experiment stays in the source test suite. [Object prefetch results](https://github.com/AceMedia/Ace-Redis-Cache/issues/72)
+
 ## What is stored in Redis
 
 Not everything. The drop-in persists the groups that are the same for every visitor and worth keeping:

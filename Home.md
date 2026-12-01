@@ -12,6 +12,8 @@ Welcome to the Ace-Redis-Cache wiki!
 
 I wrote Ace Redis Cache for the sites I run. I recommend Redis for both the page cache and the object cache. It keeps cached entries available across PHP restarts and lets multiple web servers share them.
 
+Version 0.14.0 batches [Redis object reads](Object-cache) and lets theme developers [test the priority of a measured LCP image](Measured-image-priority).
+
 ## One plugin, two caches, three ways a page comes back
 
 | | What the visitor gets | What it costs you |
