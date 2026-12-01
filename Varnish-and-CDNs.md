@@ -193,3 +193,9 @@ Tracking parameters such as `utm_source`, `gclid` and `fbclid` are dropped from 
 ### Use a dynamic WordPress block
 
 Add a `block` name to an explicitly registered fragment, for example `'block' => 'my-store/opening-hours'`. ARC checks that the dynamic block has no attributes, context or inner blocks and renders the registered public text. A single paragraph, span or div around that text keeps its wrapper. Other markup uses the ordinary block rendering. Direct visitors receive the inline public value. [Registration and Varnish configuration](https://github.com/AceMedia/Ace-Redis-Cache/blob/v0.13.1/examples/public-fragments.md)
+
+### Verify guest assembly and signed-in bypass
+
+Give the test page a render ID and the public fragment a short lifetime. Request the page as a guest, change only the fragment text, then request it again. The render ID should stay the same on a Varnish hit while the new text appears. In the Varnish request trace, look for an ESI child request on the guest hit.
+
+Repeat with a real signed-in subscriber. Check that WordPress recognises the subscriber, the page is private, Varnish passes the request, and the trace contains zero ESI children. A subsequent guest should still receive the guest shell. ARC 0.13.1 passed this sequence on a temporary host-and-path-scoped AceHost canary.
